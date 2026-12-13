@@ -28,11 +28,20 @@ try {
 
     # File list
     $flist = "sim/${Testbench}.f"
-    if (-not (Test-Path $flist)) {
-        Write-Host "File List Not Found: $flist" -ForegroundColor Red
-        exit 1
+    if (Test-Path $flist) {
+        $files = Get-Content $flist | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') }
     }
-    $files = Get-Content $flist | Where-Object { $_.Trim() -and -not $_.Trim().StartsWith('#') }
+    else {
+        $module = $Testbench -replace '_tb$', ''                       # regfile_tb -> regfile
+        $rtlFile = Get-ChildItem -Path rtl -Recurse -Filter "$module.sv" | Select-Object -First 1
+        if (-not $rtlFile) {
+            Write-Host "No $flist and no rtl/**/$module.sv found" -ForegroundColor Red
+            exit 1
+        }
+        $files = @($tb, $rtlFile.FullName)
+        Write-Host "No file list; using $tb + $($rtlFile.Name)" -ForegroundColor Yellow
+    }
+    
     Write-Host "Using $($files.Count) files from ${flist}:" -ForegroundColor Blue
     $files | ForEach-Object { Write-Host "  - $(Split-Path $_ -Leaf)" -ForegroundColor Blue }
 
