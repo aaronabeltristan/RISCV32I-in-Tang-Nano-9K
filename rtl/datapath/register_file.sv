@@ -9,7 +9,7 @@ module register_file (
     output logic [31:0] rdata2
 );
     logic [31:0] we_onehot;
-    logic [31:0] q [0:31];
+    logic [31:0][0:31] q;
 
     // Part 1: write decoder (we_onehot[0] is left unused: x0 has no register)
     demux32 u_dec (.in(we), .sel(rd), .out(we_onehot));

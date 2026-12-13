@@ -41,9 +41,7 @@ module register_file_tb;
     initial begin
         $dumpfile("wform/register_file_tb.vcd");   // where to write
         $dumpvars(0, register_file_tb);            // 0 = everything below this module
-    end
 
-    initial begin
         we = 0; rd = 0; wdata = 0; rs1 = 0; rs2 = 0;
         for (int i = 0; i < 32; i++) ref_regs[i] = 32'd0;
 
