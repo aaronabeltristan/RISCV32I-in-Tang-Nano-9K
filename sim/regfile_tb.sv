@@ -1,10 +1,10 @@
 `timescale 1ns/1ps
-// Self-checking testbench for register_file.
+// Self-checking testbench for regfile.
 // A plain array (ref_regs) is the reference model: every write goes to both
 // the DUT and the model, and every read is compared against the model.
-module register_file_tb;
+module regfile_tb;
     logic        clk = 0;
-    logic        we;
+    logic        reg_write;
     logic [4:0]  rd, rs1, rs2;
     logic [31:0] wdata, rdata1, rdata2;
 
@@ -15,14 +15,14 @@ module register_file_tb;
 
     always #5 clk = ~clk;
 
-    register_file dut (.*);
+    regfile dut (.*);
 
     // ---------- helpers ----------
     task automatic write_reg(input logic [4:0] r, input logic [31:0] v, input logic en = 1);
-        we = en; rd = r; wdata = v;
+        reg_write = en; rd = r; wdata = v;
         @(posedge clk); #1;
         if (en && r != 0) ref_regs[r] = v;   // model: x0 never changes
-        we = 0;
+        reg_write = 0;
     endtask
 
     task automatic check_read(input logic [4:0] a, input logic [4:0] b);
@@ -39,10 +39,10 @@ module register_file_tb;
     endtask
 
     initial begin
-        $dumpfile("wform/register_file_tb.vcd");   // where to write
-        $dumpvars(0, register_file_tb);            // 0 = everything below this module
+        $dumpfile("wform/regfile_tb.vcd");   // where to write
+        $dumpvars(0, regfile_tb);            // 0 = everything below this module
 
-        we = 0; rd = 0; wdata = 0; rs1 = 0; rs2 = 0;
+        reg_write = 0; rd = 0; wdata = 0; rs1 = 0; rs2 = 0;
         for (int i = 0; i < 32; i++) ref_regs[i] = 32'd0;
 
         // 1. Fill every register with a unique value, read all back on both ports
@@ -55,10 +55,10 @@ module register_file_tb;
         check_read(0, 0);
         $display("test 2 done: x0 hardwired");
 
-        // 3. we = 0 must not write
+        // 3. reg_write = 0 must not write
         write_reg(7, 32'hDEAD_BEEF, 0);
         check_read(7, 7);
-        $display("test 3 done: we=0 ignored");
+        $display("test 3 done: reg_write=0 ignored");
 
         // 4. Walking ones / zeros: catches stuck or shorted data bits
         for (int b = 0; b < 32; b++) begin
