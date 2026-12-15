@@ -114,10 +114,14 @@ module rv32i_core (
 
     assign jalr_out = alu_res & 32'hFFFFFFFE;    // JALR target: bit 0 cleared (spec)
 
-    assign pc_mux_out = (pc_src == 2'b10) ? jalr_out   :    // next PC: 00 PC+4, 01 PC+imm, 10 JALR
-                        (pc_src == 2'b01) ? pc_plusimm :
-                        (pc_src == 2'b00) ? pc_plus4   :
-                        'x;
+    // PC mux: 00 = PC + 4, 01 = PC + imm, 10 = JALR target (matches branch_logic PC_*)
+    mux3 u_pc_mux (
+        .d0  (pc_plus4),
+        .d1  (pc_plusimm),
+        .d2  (jalr_out),
+        .sel (pc_src),
+        .y   (pc_mux_out)
+    );
 
     program_counter u_pc (
         .clk     (clk),
@@ -144,10 +148,21 @@ module rv32i_core (
     );
 
     // A mux: 00 = 0, 01 = rdata1, 10 = PC (matches controller A_*)
-    assign src_a_mux_out = (a_sel == 2'b10) ? pc_current :
-                           (a_sel == 2'b01) ? rdata1     : 32'd0;
-    // B mux: 0 = rdata2, 1 = imm
-    assign src_b_mux_out = alu_src ? imm32 : rdata2;
+    mux3 u_src_a_mux (
+        .d0  (32'd0),
+        .d1  (rdata1),
+        .d2  (pc_current),
+        .sel (a_sel),
+        .y   (src_a_mux_out)
+    );
+
+    // B mux: 0 = rdata2, 1 = imm (matches controller B_*)
+    mux2 u_src_b_mux (
+        .d0  (rdata2),
+        .d1  (imm32),
+        .sel (alu_src),
+        .y   (src_b_mux_out)
+    );
 
     alu u_alu (
         .A      (src_a_mux_out),
@@ -170,7 +185,12 @@ module rv32i_core (
     );
 
     // result mux: 00 = ALU, 01 = load data, 10 = PC + 4 (matches controller RES_*)
-    assign result = (result_src == 2'b01) ? load_data :
-                    (result_src == 2'b10) ? pc_plus4  : alu_res;
+    mux3 u_result_mux (
+        .d0  (alu_res),
+        .d1  (load_data),
+        .d2  (pc_plus4),
+        .sel (result_src),
+        .y   (result)
+    );
 
 endmodule
