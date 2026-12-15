@@ -3,6 +3,12 @@
 Single-cycle RV32I processor in SystemVerilog for the Sipeed Tang Nano 9K (Gowin GW1NR-9).
 Every instruction completes in one clock cycle. This folder documents what is implemented in `rtl/`, section by section.
 
+## Block diagram
+
+![RV32I single-cycle core](rv32i_core_block_diagram.svg)
+
+`rv32i_core_block_diagram.svg`: datapath, control unit and both memories as implemented, with the mux select codes (PC mux, A mux, B mux, result mux) and the `jalr_mask` block.
+
 ## Implementation status
 
 | Section | Folder | Document | Status |
