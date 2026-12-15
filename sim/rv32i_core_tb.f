@@ -8,6 +8,7 @@ rtl/datapath/program_counter.sv
 rtl/datapath/pc_adder.sv
 rtl/datapath/mux2.sv
 rtl/datapath/mux3.sv
+rtl/datapath/jalr_mask.sv
 rtl/datapath/imm_generator.sv
 rtl/datapath/regfile.sv
 rtl/datapath/alu.sv

@@ -112,7 +112,11 @@ module rv32i_core (
         .out(pc_plus4)
     );
 
-    assign jalr_out = alu_res & 32'hFFFFFFFE;    // JALR target: bit 0 cleared (spec)
+    // JALR target: (rs1 + imm) with bit 0 cleared (spec)
+    jalr_mask u_jalr_mask (
+        .addr   (alu_res),
+        .target (jalr_out)
+    );
 
     // PC mux: 00 = PC + 4, 01 = PC + imm, 10 = JALR target (matches branch_logic PC_*)
     mux3 u_pc_mux (
