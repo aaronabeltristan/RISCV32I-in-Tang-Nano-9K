@@ -1,0 +1,9 @@
+sim/rv32i_core_tb.sv
+rtl/core/rv32i_core.sv
+rtl/control_unit/controller.sv
+rtl/datapath/program_counter.sv
+rtl/datapath/pc_adder.sv
+rtl/datapath/imm_generator.sv
+rtl/datapath/regfile.sv
+rtl/datapath/alu.sv
+rtl/memory/instruction_memory.sv
