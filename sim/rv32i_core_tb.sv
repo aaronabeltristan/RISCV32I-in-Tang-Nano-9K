@@ -1,36 +1,64 @@
 `timescale 1ns/1ps
-// Step 1 testbench for rv32i_core: ADD and ADDI.
-// The core and instruction_memory are connected here (the core has no memory inside).
+// Testbench for rv32i_core.
+//
+// Choose the test with TEST below:
+//   TEST = 1  basic test:  program/program1.hex  (ADD, ADDI, x0 stays 0)
+//   TEST = 2  full test:   program/program2.hex  (every R-type and I-type ALU
+//                          instruction, every load and store size)
+//
+// The core, instruction_memory and data_memory are connected here
+// (the core has no memory inside).
 // Runs the program, prints one trace line per executed instruction,
-// then checks the register file through hierarchical names.
+// then checks the register file and data memory through hierarchical names.
 // Memory arrays are mirrored into plain wires so they appear in the VCD:
 //   GTKWave: rv32i_core_tb -> regs[n] -> x      (register xn)
 //            rv32i_core_tb -> imem[n] -> word   (instruction memory word n)
+//            rv32i_core_tb -> dmem[n] -> word   (data memory word n)
 module rv32i_core_tb;
-    localparam string PROGRAM   = "program/program1.hex";
-    localparam int    IMEM_SHOW = 16;            // instruction memory words to dump
+    localparam int    TEST       = 2;           // 1 = basic, 2 = full
+
+    localparam        PROGRAM    = (TEST == 1) ? "program/program1.hex" : "program/program2.hex";
+    localparam int    RUN_CYCLES = (TEST == 1) ? 10 : 40;   // instructions + spare cycles
+    localparam int    IMEM_SHOW  = 32;          // instruction memory words to dump
+    localparam int    DMEM_SHOW  = 20;          // data memory words to dump (0x40 = word 16)
 
     logic        clk = 0;
     logic        rst = 1;
     logic [31:0] instruction;
     logic [31:0] pc_to_imem;
 
+    logic [31:0] dmem_addr, dmem_wdata, dmem_rdata;
+    logic [3:0]  dmem_byte_en;
+
     int errors = 0;
     int checks = 0;
 
     always #5 clk = ~clk;                       // 10 ns period
 
+    // ---------- core and memories ----------
     rv32i_core dut (
-        .clk         (clk),
-        .rst         (rst),
-        .instruction (instruction),
-        .pc_current  (pc_to_imem)
+        .clk          (clk),
+        .rst          (rst),
+        .instruction  (instruction),
+        .pc_current   (pc_to_imem),
+        .dmem_addr    (dmem_addr),
+        .dmem_wdata   (dmem_wdata),
+        .dmem_byte_en (dmem_byte_en),
+        .dmem_rdata   (dmem_rdata)
     );
 
     instruction_memory #(.MEM_FILE(PROGRAM)) u_imem (
         .clk         (clk),
         .address     (pc_to_imem),
         .instruction (instruction)
+    );
+
+    data_memory u_dmem (
+        .clk     (clk),
+        .addr    (dmem_addr),
+        .wdata   (dmem_wdata),
+        .byte_en (dmem_byte_en),
+        .rdata   (dmem_rdata)
     );
 
     // ---------- mirrors for the waveform ----------
@@ -42,14 +70,18 @@ module rv32i_core_tb;
         for (g = 0; g < IMEM_SHOW; g++) begin : imem
             wire [31:0] word = u_imem.memory[g];
         end
+        for (g = 0; g < DMEM_SHOW; g++) begin : dmem
+            wire [31:0] word = {u_dmem.lane3[g], u_dmem.lane2[g],
+                                u_dmem.lane1[g], u_dmem.lane0[g]};
+        end
     endgenerate
 
     // ---------- trace: what is about to be written at each rising edge ----------
     always @(posedge clk) if (!rst)
-        $display("t=%0t  PC=%h  instr=%h  reg_write=%b  rd=x%0d  result=%h",
-                 $time, pc_to_imem, instruction, dut.reg_write, dut.rd, dut.alu_res);
+        $display("t=%0t  PC=%h  instr=%h  reg_write=%b  rd=x%0d  result=%h  byte_en=%b",
+                 $time, pc_to_imem, instruction, dut.reg_write, dut.rd, dut.result, dmem_byte_en);
 
-    // ---------- helper ----------
+    // ---------- helpers ----------
     task automatic check_reg(input int r, input logic [31:0] expected);
         checks++;
         if (dut.u_regfile.gpr[r] !== expected) begin
@@ -58,18 +90,12 @@ module rv32i_core_tb;
         end
     endtask
 
-    initial begin
-        $dumpfile("wform/rv32i_core_tb.vcd");
-        $dumpvars(0, rv32i_core_tb);
+    function automatic logic [31:0] dmem_word(input int w);
+        return {u_dmem.lane3[w], u_dmem.lane2[w], u_dmem.lane1[w], u_dmem.lane0[w]};
+    endfunction
 
-        // reset for 2 cycles, released away from the clock edges
-        repeat (2) @(posedge clk);
-        #2 rst = 0;
-
-        // 7 instructions + a few spare cycles running past the program
-        repeat (10) @(posedge clk);
-        #1;
-
+    // ---------- test 1: basic (program1.hex) ----------
+    task automatic checks_basic();
         check_reg(1, 32'd5);            // addi x1, x0, 5
         check_reg(2, 32'd7);            // addi x2, x0, 7
         check_reg(3, 32'd12);           // add  x3, x1, x2
@@ -77,11 +103,76 @@ module rv32i_core_tb;
         check_reg(5, 32'd11);           // add  x5, x3, x4   (12 + -1)
         check_reg(6, 32'd0);            // add  x6, x0, x0   (x0 reads as 0)
 
-        // addi x0, x0, 1 must not write x0
+        checks++;                       // no store in this program: memory untouched
+        if (u_dmem.lane0[0] !== 8'bx) begin
+            errors++;
+            $display("ERROR data memory word 0 was written");
+        end
+    endtask
+
+    // ---------- test 2: full (program2.hex) ----------
+    task automatic checks_full();
+        // R-type (x1 = 7, x2 = -3)
+        check_reg( 1, 32'h00000007);    // addi  x1, x0, 7
+        check_reg( 2, 32'hFFFFFFFD);    // addi  x2, x0, -3
+        check_reg( 3, 32'h0000000A);    // sub   7 - (-3) = 10
+        check_reg( 4, 32'h00000005);    // and
+        check_reg( 5, 32'hFFFFFFFF);    // or
+        check_reg( 6, 32'hFFFFFFFA);    // xor
+        check_reg( 7, 32'h00000001);    // slt   -3 < 7 (signed)
+        check_reg( 8, 32'h00000000);    // sltu  0xFFFFFFFD < 7 is false
+        check_reg( 9, 32'h00000380);    // sll   7 << 7
+        check_reg(10, 32'h01FFFFFF);    // srl   fills with 0
+        check_reg(11, 32'hFFFFFFFF);    // sra   fills with 1
+
+        // I-type
+        check_reg(12, 32'h00000003);    // andi
+        check_reg(13, 32'h0000000F);    // ori
+        check_reg(14, 32'hFFFFFFF8);    // xori  -1 = NOT
+        check_reg(15, 32'h00000001);    // slti  -3 < 0
+        check_reg(16, 32'h00000001);    // sltiu 7 < 8
+        check_reg(17, 32'h00000070);    // slli
+        check_reg(18, 32'h0000000F);    // srli
+        check_reg(19, 32'hFFFFFFFE);    // srai  (instr[30] = 1)
+        check_reg(20, 32'hFFFFFFFF);    // addi -1 must ADD, not SUB (instr[30] = 1)
+
+        // loads and stores (base x21 = 0x40)
+        check_reg(21, 32'h00000040);
+        check_reg(22, 32'hFFFFFFFD);    // sw then lw
+        check_reg(23, 32'h00000007);    // sb then lb (positive byte)
+        check_reg(24, 32'hFFFFFFFD);    // sh then lh  (sign-extended)
+        check_reg(25, 32'h0000FFFD);    // sh then lhu (zero-extended)
+        check_reg(26, 32'hFFFFFFFD);    // lb  of 0xFD (sign-extended)
+        check_reg(27, 32'h000000FD);    // lbu of 0xFD (zero-extended)
+        check_reg(28, 32'h07FFFFFD);    // sb into byte 3 only, then lw
+
+        checks++;                       // memory word at byte address 0x40
+        if (dmem_word(16) !== 32'h07FFFFFD) begin
+            errors++;
+            $display("ERROR mem[0x40] = %h, expected 07fffffd", dmem_word(16));
+        end
+    endtask
+
+    initial begin
+        $dumpfile("wform/rv32i_core_tb.vcd");
+        $dumpvars(0, rv32i_core_tb);
+        $display("Running test %0d: %s", TEST, PROGRAM);
+
+        // reset for 2 cycles, released away from the clock edges
+        repeat (2) @(posedge clk);
+        #2 rst = 0;
+
+        repeat (RUN_CYCLES) @(posedge clk);
+        #1;
+
+        if (TEST == 1) checks_basic();
+        else           checks_full();
+
+        // both tests: x0 must never be written
         checks++;
         if (dut.u_regfile.gpr[0] === 32'd1) begin
             errors++;
-            $display("ERROR x0 was written (gpr[0] = 1)");
+            $display("ERROR x0 was written");
         end
 
         if (errors == 0) $display("PASS: %0d checks, 0 errors", checks);

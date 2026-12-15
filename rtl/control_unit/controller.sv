@@ -1,36 +1,121 @@
 `timescale 1ns/1ps
 
+// Main decoder: opcode -> control signals for the whole RV32I base set.
+// The exact ALU operation comes from alu_decoder (via alu_kind),
+// the next-PC choice from branch_logic (via branch / jal / jalr).
 module controller (
-    input logic [6:0] opcode,
-    output logic reg_write,
-    output logic [2:0] imm_src,
-    output logic alu_src,
-    output logic [3:0] alu_op,
-    output logic [1:0] a_sel
+    input  logic [6:0] opcode,
+    output logic       reg_write,   // write rd
+    output logic [2:0] imm_src,     // immediate format for imm_generator
+    output logic       alu_src,     // B: 0 = rdata2, 1 = imm
+    output logic [1:0] a_sel,       // A: see A_* below
+    output logic [1:0] alu_kind,    // to alu_decoder
+    output logic       mem_write,   // store
+    output logic [1:0] result_src,  // write-back source: see RES_* below
+    output logic       branch,      // to branch_logic
+    output logic       jal,         // to branch_logic
+    output logic       jalr         // to branch_logic
 );
 
+    // ---------- opcodes ----------
+    localparam logic [6:0] OP_R      = 7'b0110011,   // ADD, SUB, ...
+                           OP_I_ALU  = 7'b0010011,   // ADDI, ...
+                           OP_LOAD   = 7'b0000011,   // LB, LH, LW, LBU, LHU
+                           OP_STORE  = 7'b0100011,   // SB, SH, SW
+                           OP_BRANCH = 7'b1100011,   // BEQ, BNE, BLT, BGE, BLTU, BGEU
+                           OP_JAL    = 7'b1101111,
+                           OP_JALR   = 7'b1100111,
+                           OP_LUI    = 7'b0110111,
+                           OP_AUIPC  = 7'b0010111;
+
+    // ---------- encodings ----------
+    localparam logic [1:0] A_ZERO = 2'b00, A_RDATA1 = 2'b01, A_PC = 2'b10;        // A mux
+    localparam logic       B_RDATA2 = 1'b0, B_IMM = 1'b1;                          // B mux
+    localparam logic [1:0] K_ADD = 2'b00, K_BRANCH = 2'b01, K_FUNCT = 2'b10;      // alu_decoder
+    localparam logic [2:0] IMM_I = 3'b000, IMM_S = 3'b001, IMM_B = 3'b010,
+                           IMM_J = 3'b011, IMM_U = 3'b100;                         // imm_generator
+    localparam logic [1:0] RES_ALU = 2'b00, RES_LOAD = 2'b01, RES_PC4 = 2'b10;    // result mux
+
     always_comb begin
-        reg_write = 1'b0;
-        imm_src = 3'b000;
-        alu_src = 1'b0;
-        alu_op = 4'b0000;
-        a_sel = 2'b00;
+        // defaults: change nothing (no register write, no memory write, PC + 4)
+        reg_write  = 1'b0;
+        imm_src    = IMM_I;
+        alu_src    = B_RDATA2;
+        a_sel      = A_ZERO;
+        alu_kind   = K_ADD;
+        mem_write  = 1'b0;
+        result_src = RES_ALU;
+        branch     = 1'b0;
+        jal        = 1'b0;
+        jalr       = 1'b0;
+
         case (opcode)
-            7'b0110011: begin           // R-type: ADD
+            OP_R: begin                     // rd = rs1 op rs2
                 reg_write = 1'b1;
-                alu_src   = 1'b0;       // B = rs2
-                alu_op    = 4'b0000;    // ADD
-                a_sel     = 2'b01;      // rdata1
+                a_sel     = A_RDATA1;
+                alu_src   = B_RDATA2;
+                alu_kind  = K_FUNCT;
             end
-            7'b0010011: begin           // I-type ALU: ADDI
+            OP_I_ALU: begin                 // rd = rs1 op imm
                 reg_write = 1'b1;
-                alu_src   = 1'b1;       // B = immediate
-                imm_src   = 3'b000;     // I-type immediate
-                alu_op    = 4'b0000;    // ADD
-                a_sel     = 2'b01;      // rdata1
+                a_sel     = A_RDATA1;
+                alu_src   = B_IMM;
+                imm_src   = IMM_I;
+                alu_kind  = K_FUNCT;
             end
-            default: ;                  // not supported yet: defaults (no write)
+            OP_LOAD: begin                  // rd = mem[rs1 + imm]
+                reg_write  = 1'b1;
+                a_sel      = A_RDATA1;
+                alu_src    = B_IMM;
+                imm_src    = IMM_I;
+                alu_kind   = K_ADD;
+                result_src = RES_LOAD;
+            end
+            OP_STORE: begin                 // mem[rs1 + imm] = rs2
+                mem_write = 1'b1;
+                a_sel     = A_RDATA1;
+                alu_src   = B_IMM;
+                imm_src   = IMM_S;
+                alu_kind  = K_ADD;
+            end
+            OP_BRANCH: begin                // compare rs1, rs2; target = PC + imm
+                branch    = 1'b1;
+                a_sel     = A_RDATA1;
+                alu_src   = B_RDATA2;
+                imm_src   = IMM_B;          // for the PC + imm adder
+                alu_kind  = K_BRANCH;
+            end
+            OP_JAL: begin                   // rd = PC + 4; PC = PC + imm
+                reg_write  = 1'b1;
+                jal        = 1'b1;
+                imm_src    = IMM_J;         // for the PC + imm adder
+                result_src = RES_PC4;
+            end
+            OP_JALR: begin                  // rd = PC + 4; PC = (rs1 + imm) & ~1
+                reg_write  = 1'b1;
+                jalr       = 1'b1;
+                a_sel      = A_RDATA1;
+                alu_src    = B_IMM;
+                imm_src    = IMM_I;
+                alu_kind   = K_ADD;
+                result_src = RES_PC4;
+            end
+            OP_LUI: begin                   // rd = imm (upper 20 bits)
+                reg_write = 1'b1;
+                a_sel     = A_ZERO;         // 0 + imm
+                alu_src   = B_IMM;
+                imm_src   = IMM_U;
+                alu_kind  = K_ADD;
+            end
+            OP_AUIPC: begin                 // rd = PC + imm (upper 20 bits)
+                reg_write = 1'b1;
+                a_sel     = A_PC;
+                alu_src   = B_IMM;
+                imm_src   = IMM_U;
+                alu_kind  = K_ADD;
+            end
+            default: ;                      // FENCE, ECALL, EBREAK, invalid: do nothing
         endcase
     end
-    
+
 endmodule
