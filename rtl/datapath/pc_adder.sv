@@ -1,8 +1,9 @@
 `timescale 1ns/1ps
 
 module pc_adder (
-    input logic [31:0] pc,
-    output logic [31:0] pc_plus4
+    input logic [31:0] A,
+    input logic [31:0] B,
+    output logic [31:0] out
 );
-    assign pc_plus4 = pc + 32'd4;
+    assign out = A + B;
 endmodule

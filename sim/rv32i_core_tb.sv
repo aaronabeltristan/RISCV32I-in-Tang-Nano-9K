@@ -2,9 +2,12 @@
 // Testbench for rv32i_core.
 //
 // Choose the test with TEST below:
-//   TEST = 1  basic test:  program/program1.hex  (ADD, ADDI, x0 stays 0)
-//   TEST = 2  full test:   program/program2.hex  (every R-type and I-type ALU
-//                          instruction, every load and store size)
+//   TEST = 1  basic test:   program/program1.hex  (ADD, ADDI, x0 stays 0)
+//   TEST = 2  full ALU and memory test:
+//                           program/program2.hex  (every R-type and I-type ALU
+//                           instruction, every load and store size)
+//   TEST = 3  control flow: program/program3.hex  (loop, all branches taken and
+//                           not taken, JAL/JALR call and return, LUI, AUIPC)
 //
 // The core, instruction_memory and data_memory are connected here
 // (the core has no memory inside).
@@ -15,12 +18,14 @@
 //            rv32i_core_tb -> imem[n] -> word   (instruction memory word n)
 //            rv32i_core_tb -> dmem[n] -> word   (data memory word n)
 module rv32i_core_tb;
-    localparam int    TEST       = 2;           // 1 = basic, 2 = full
+    localparam int TEST       = 3;              // 1 = basic, 2 = ALU + memory, 3 = control flow
 
-    localparam        PROGRAM    = (TEST == 1) ? "program/program1.hex" : "program/program2.hex";
-    localparam int    RUN_CYCLES = (TEST == 1) ? 10 : 40;   // instructions + spare cycles
-    localparam int    IMEM_SHOW  = 32;          // instruction memory words to dump
-    localparam int    DMEM_SHOW  = 20;          // data memory words to dump (0x40 = word 16)
+    // all program file names have the same length (20 characters)
+    localparam     PROGRAM    = (TEST == 1) ? "program/program1.hex" :
+                                (TEST == 2) ? "program/program2.hex" : "program/program3.hex";
+    localparam int RUN_CYCLES = (TEST == 1) ? 10 : (TEST == 2) ? 40 : 60;
+    localparam int IMEM_SHOW  = 48;             // instruction memory words to dump
+    localparam int DMEM_SHOW  = 20;             // data memory words to dump (0x40 = word 16)
 
     logic        clk = 0;
     logic        rst = 1;
@@ -78,8 +83,9 @@ module rv32i_core_tb;
 
     // ---------- trace: what is about to be written at each rising edge ----------
     always @(posedge clk) if (!rst)
-        $display("t=%0t  PC=%h  instr=%h  reg_write=%b  rd=x%0d  result=%h  byte_en=%b",
-                 $time, pc_to_imem, instruction, dut.reg_write, dut.rd, dut.result, dmem_byte_en);
+        $display("t=%0t  PC=%h  instr=%h  reg_write=%b  rd=x%0d  result=%h  pc_src=%b  byte_en=%b",
+                 $time, pc_to_imem, instruction, dut.reg_write, dut.rd, dut.result,
+                 dut.pc_src, dmem_byte_en);
 
     // ---------- helpers ----------
     task automatic check_reg(input int r, input logic [31:0] expected);
@@ -110,8 +116,8 @@ module rv32i_core_tb;
         end
     endtask
 
-    // ---------- test 2: full (program2.hex) ----------
-    task automatic checks_full();
+    // ---------- test 2: ALU and memory (program2.hex) ----------
+    task automatic checks_alu_mem();
         // R-type (x1 = 7, x2 = -3)
         check_reg( 1, 32'h00000007);    // addi  x1, x0, 7
         check_reg( 2, 32'hFFFFFFFD);    // addi  x2, x0, -3
@@ -153,6 +159,30 @@ module rv32i_core_tb;
         end
     endtask
 
+    // ---------- test 3: control flow (program3.hex) ----------
+    task automatic checks_control_flow();
+        check_reg( 1, 32'h00000000);    // loop counter ran down to 0
+        check_reg( 2, 32'h0000000F);    // 5 + 4 + 3 + 2 + 1 (bne taken 4 times)
+        check_reg( 3, 32'hFFFFFFFF);    // -1
+        check_reg( 4, 32'h00000001);    // 1
+        check_reg( 5, 32'h00000088);    // jal x5: return address = PC + 4
+        check_reg( 6, 32'h0000007B);    // 123, set inside func
+        check_reg( 7, 32'h0000002A);    // 42, set after jalr returned
+        check_reg( 8, 32'h12345000);    // lui
+        check_reg( 9, 32'h0000109C);    // auipc at 0x09C: 0x9C + 0x1000
+        check_reg(10, 32'h00000000);    // no skipped instruction ran (all 6 taken + JALR)
+        check_reg(11, 32'h00000006);    // all 6 not-taken branches fell through
+        check_reg(12, 32'h000000A8);    // jalr x12: return address = PC + 4
+        check_reg(13, 32'h000000AD);    // odd jump address
+        check_reg(14, 32'h00000007);    // jalr landed on 0xAD & ~1 = 0xAC
+
+        checks++;                       // program ends in "jal x0, end" at 0xB0
+        if (pc_to_imem !== 32'h000000B0) begin
+            errors++;
+            $display("ERROR PC = %h, expected 000000b0 (end loop)", pc_to_imem);
+        end
+    endtask
+
     initial begin
         $dumpfile("wform/rv32i_core_tb.vcd");
         $dumpvars(0, rv32i_core_tb);
@@ -165,10 +195,13 @@ module rv32i_core_tb;
         repeat (RUN_CYCLES) @(posedge clk);
         #1;
 
-        if (TEST == 1) checks_basic();
-        else           checks_full();
+        case (TEST)
+            1:       checks_basic();
+            2:       checks_alu_mem();
+            default: checks_control_flow();
+        endcase
 
-        // both tests: x0 must never be written
+        // all tests: x0 must never be written
         checks++;
         if (dut.u_regfile.gpr[0] === 32'd1) begin
             errors++;

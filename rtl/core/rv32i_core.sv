@@ -32,7 +32,10 @@ module rv32i_core (
     logic [1:0] pc_src;         // used from step 5 (PC mux)
 
     // ---------- datapath signals ----------
+    logic [31:0] pc_mux_out;
+    logic [31:0] jalr_out;
     logic [31:0] pc_plus4;
+    logic [31:0] pc_plusimm;
     logic [31:0] rdata1, rdata2;
     logic [31:0] imm32;
     logic [31:0] src_a_mux_out, src_b_mux_out;
@@ -54,16 +57,30 @@ module rv32i_core (
         .pc_src      (pc_src)
     );
 
-    program_counter u_pc (
-        .clk     (clk),
-        .rst     (rst),
-        .pc_next (pc_plus4),            // step 5: PC mux output
-        .pc_curr (pc_current)
+    pc_adder u_pc_plusimm (
+        .A(pc_current),
+        .B(imm32),
+        .out(pc_plusimm) 
     );
 
     pc_adder u_pc_plus4 (
-        .pc       (pc_current),
-        .pc_plus4 (pc_plus4)
+        .A(pc_current),
+        .B(32'd4),
+        .out(pc_plus4)
+    );
+
+    assign jalr_out = alu_res & 32'hFFFFFFFE;
+
+    assign pc_mux_out = (pc_src == 2'b10) ? jalr_out   :
+                        (pc_src == 2'b01) ? pc_plusimm :
+                        (pc_src == 2'b00) ? pc_plus4   :
+                        'x;
+
+    program_counter u_pc (
+        .clk     (clk),
+        .rst     (rst),
+        .pc_next (pc_mux_out),            // step 5: PC mux output
+        .pc_curr (pc_current)
     );
 
     imm_generator u_imm_gen (
