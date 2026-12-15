@@ -1,11 +1,28 @@
 `timescale 1ns/1ps
 
-// Data memory: 256 words x 32 bits (1 KB), four byte lanes.
+// =============================================================================
+// Module : data_memory
+// File   : rtl/memory/data_memory.sv
+// -----------------------------------------------------------------------------
+// Data memory: WORDS x 32 bits (default 256 words = 1 KB), four byte lanes.
+//
+// Parameters
+//   WORDS  number of 32-bit words (AW = $clog2(WORDS) address bits)
+//
+// Ports
+//   clk      in   1   clock
+//   addr     in  32   byte address; uses addr[AW+1:2] (addr[9:2])
+//   wdata    in  32   write data, already lane-placed by store_unit
+//   byte_en  in   4   lane write enables
+//   rdata    out 32   word at addr (asynchronous)
+//
 // Write: rising edge, only the lanes whose byte_en bit is set.
-// Read:  asynchronous (no clock), so loads finish in the same cycle.
-// Built from four 8-bit arrays so each lane has its own write enable;
-// with an asynchronous read this maps to shadow SRAM, not block RAM.
-// No reset loop: memory contents are not cleared (v1 lesson).
+// Read:  asynchronous, so loads finish in the same cycle. This maps to
+//        shadow SRAM, not block RAM, which limits the size: 1K words would
+//        need 32 Kbit, more than the 17,280 SSRAM bits of the GW1NR-9.
+// Four 8-bit arrays give each lane its own write enable.
+// No reset loop: contents are not cleared (v1 lesson). Aliases every 1 KB.
+// =============================================================================
 module data_memory #(parameter int WORDS = 256) (
     input  logic        clk,
     input  logic [31:0] addr,       // byte address

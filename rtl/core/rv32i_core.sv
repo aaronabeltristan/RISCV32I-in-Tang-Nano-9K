@@ -1,5 +1,48 @@
 `timescale 1ns/1ps
 
+// =============================================================================
+// Module : rv32i_core
+// File   : rtl/core/rv32i_core.sv
+// -----------------------------------------------------------------------------
+// Single-cycle RV32I processor. Every instruction completes in one clock.
+// Contains the control unit and the datapath but no memories: instruction
+// and data memory connect through the two interfaces below.
+//
+// Ports
+//   clk           in   1   clock
+//   rst           in   1   synchronous reset, active high (PC -> 0)
+//   instruction   in  32   instruction at pc_current (from instruction memory)
+//   pc_current    out 32   current PC (instruction memory address)
+//   dmem_addr     out 32   data memory byte address (ALU result)
+//   dmem_wdata    out 32   store data, already placed in its byte lanes
+//   dmem_byte_en  out  4   byte-lane write enables (0000 = no store)
+//   dmem_rdata    in  32   data memory read word (asynchronous)
+//
+// Datapath per instruction class
+//   class     A       B        ALU            result     next PC
+//   R-type    rdata1  rdata2   funct3/funct7  ALU        PC + 4
+//   I-ALU     rdata1  imm (I)  funct3/funct7  ALU        PC + 4
+//   load      rdata1  imm (I)  ADD            load data  PC + 4
+//   store     rdata1  imm (S)  ADD            -          PC + 4
+//   branch    rdata1  rdata2   SUB/SLT/SLTU   -          taken ? PC + imm : PC + 4
+//   JAL       -       -        -              PC + 4     PC + imm (J)
+//   JALR      rdata1  imm (I)  ADD            PC + 4     (rs1 + imm) & ~1
+//   LUI       0       imm (U)  ADD            ALU        PC + 4
+//   AUIPC     PC      imm (U)  ADD            ALU        PC + 4
+//
+// Mux encodings (must match control_unit)
+//   a_sel       00 = 0, 01 = rdata1, 10 = PC, 11 = unused
+//   alu_src     0 = rdata2, 1 = imm
+//   result_src  00 = ALU, 01 = load data, 10 = PC + 4
+//   pc_src      00 = PC + 4, 01 = PC + imm, 10 = (rs1 + imm) & ~1
+//
+// Notes
+//   - During reset the instruction at address 0 is still decoded, so
+//     reg_write and mem_write are gated with ~rst.
+//   - FENCE, ECALL, EBREAK and other SYSTEM instructions do nothing (PC + 4).
+//   - The instruction arrives at the falling edge (see instruction_memory),
+//     so the whole datapath must settle in half a clock period.
+// =============================================================================
 module rv32i_core (
     input  logic        clk,
     input  logic        rst,
@@ -29,7 +72,7 @@ module rv32i_core (
     logic [3:0] alu_op;
     logic       mem_write;
     logic [1:0] result_src;
-    logic [1:0] pc_src;         // used from step 5 (PC mux)
+    logic [1:0] pc_src;         // next-PC select, from branch_logic
 
     // ---------- datapath signals ----------
     logic [31:0] pc_mux_out;
@@ -57,21 +100,21 @@ module rv32i_core (
         .pc_src      (pc_src)
     );
 
-    pc_adder u_pc_plusimm (
+    pc_adder u_pc_plusimm (    // branch / JAL target
         .A(pc_current),
         .B(imm32),
         .out(pc_plusimm) 
     );
 
-    pc_adder u_pc_plus4 (
+    pc_adder u_pc_plus4 (    // next sequential PC, return address
         .A(pc_current),
         .B(32'd4),
         .out(pc_plus4)
     );
 
-    assign jalr_out = alu_res & 32'hFFFFFFFE;
+    assign jalr_out = alu_res & 32'hFFFFFFFE;    // JALR target: bit 0 cleared (spec)
 
-    assign pc_mux_out = (pc_src == 2'b10) ? jalr_out   :
+    assign pc_mux_out = (pc_src == 2'b10) ? jalr_out   :    // next PC: 00 PC+4, 01 PC+imm, 10 JALR
                         (pc_src == 2'b01) ? pc_plusimm :
                         (pc_src == 2'b00) ? pc_plus4   :
                         'x;
@@ -79,7 +122,7 @@ module rv32i_core (
     program_counter u_pc (
         .clk     (clk),
         .rst     (rst),
-        .pc_next (pc_mux_out),            // step 5: PC mux output
+        .pc_next (pc_mux_out),            // from the PC mux
         .pc_curr (pc_current)
     );
 

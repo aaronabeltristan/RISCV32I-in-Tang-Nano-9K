@@ -1,8 +1,30 @@
 `timescale 1ns/1ps
 
-// Control unit: the three decoders in one block.
-// Core side sees only the instruction, the ALU's zero flag, and the
-// final control signals; alu_kind, branch, jal and jalr stay inside.
+// =============================================================================
+// Module : control_unit
+// File   : rtl/control_unit/control_unit.sv
+// -----------------------------------------------------------------------------
+// Wrapper of the three decoders, so the core sees one control block.
+//   controller    opcode -> datapath controls, alu_kind, branch/jal/jalr
+//   alu_decoder   alu_kind + funct3 + funct7[5] + opcode[5] -> alu_op
+//   branch_logic  branch/jal/jalr + zero + funct3 -> pc_src
+// alu_kind, branch, jal and jalr stay inside this module.
+//
+// Ports
+//   instruction  in  32   current instruction
+//   zero         in   1   from alu: result == 0
+//   reg_write    out  1   write rd
+//   imm_src      out  3   immediate format (000 I, 001 S, 010 B, 011 J, 100 U)
+//   alu_src      out  1   ALU B: 0 = rdata2, 1 = imm
+//   a_sel        out  2   ALU A: 00 = 0, 01 = rdata1, 10 = PC
+//   alu_op       out  4   ALU operation
+//   mem_write    out  1   store
+//   result_src   out  2   write-back: 00 ALU, 01 load, 10 PC + 4
+//   pc_src       out  2   next PC: 00 PC + 4, 01 PC + imm, 10 JALR
+//
+// Not a combinational loop: alu_op depends only on the instruction;
+// the path is instruction -> alu_op -> ALU -> zero -> pc_src.
+// =============================================================================
 module control_unit (
     input  logic [31:0] instruction,
     input  logic        zero,           // from alu

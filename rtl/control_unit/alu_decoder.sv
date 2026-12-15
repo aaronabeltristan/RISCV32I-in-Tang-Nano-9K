@@ -1,7 +1,28 @@
 `timescale 1ns/1ps
 
-// ALU decoder: turns the controller's alu_kind plus the instruction's
-// funct3 / funct7[5] / opcode[5] into the ALU operation.
+// =============================================================================
+// Module : alu_decoder
+// File   : rtl/control_unit/alu_decoder.sv
+// -----------------------------------------------------------------------------
+// Turns the controller's alu_kind plus the instruction's funct3,
+// funct7[5] (instr[30]) and opcode[5] into the 4-bit ALU operation.
+//
+// Ports
+//   alu_kind  in  2   00 ADD, 01 branch compare, 10 decode funct3
+//   funct3    in  3   instr[14:12]
+//   funct7_5  in  1   instr[30]
+//   op_5      in  1   instr[5]: 1 = R-type, 0 = I-type
+//   alu_op    out 4   to alu
+//
+// Branch compare (alu_kind = 01), by funct3[2:1]
+//   00 BEQ/BNE   -> SUB  (zero = equal)
+//   10 BLT/BGE   -> SLT
+//   11 BLTU/BGEU -> SLTU
+//
+// SUB vs ADD needs op_5: ADDI has no funct7, bit 30 belongs to its
+// immediate (addi x1, x0, -1 has bit 30 = 1). SRA vs SRL uses bit 30
+// alone, because shift-immediates do carry funct7 in bits [31:25].
+// =============================================================================
 module alu_decoder (
     input  logic [1:0] alu_kind,
     input  logic [2:0] funct3,      // instr[14:12]
@@ -28,7 +49,7 @@ module alu_decoder (
         case (alu_kind)
             K_ADD: alu_op = ALU_ADD;                        // loads, stores, JALR, LUI, AUIPC
 
-            K_BRANCH: begin                                 // branches (step 5)
+            K_BRANCH: begin                                 // branches
                 case (funct3[2:1])
                     2'b00:   alu_op = ALU_SUB;              // BEQ, BNE   -> zero means equal
                     2'b10:   alu_op = ALU_SLT;              // BLT, BGE   -> signed compare

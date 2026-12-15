@@ -1,9 +1,24 @@
 `timescale 1ns/1ps
 
-// Branch logic: decides where the next PC comes from.
-// The ALU has already done the comparison chosen by alu_decoder
-// (SUB for BEQ/BNE, SLT for BLT/BGE, SLTU for BLTU/BGEU); this module
-// only reads its zero flag.
+// =============================================================================
+// Module : branch_logic
+// File   : rtl/control_unit/branch_logic.sv
+// -----------------------------------------------------------------------------
+// Decides where the next PC comes from. The ALU has already done the
+// comparison chosen by alu_decoder (SUB for BEQ/BNE, SLT for BLT/BGE,
+// SLTU for BLTU/BGEU); this module only reads its zero flag.
+//
+// Ports
+//   branch  in  1   conditional branch (from controller)
+//   jal     in  1   JAL (from controller)
+//   jalr    in  1   JALR (from controller)
+//   zero    in  1   from alu: result == 0
+//   funct3  in  3   branch type, instr[14:12]
+//   pc_src  out 2   00 PC + 4, 01 PC + imm, 10 (rs1 + imm) & ~1
+//
+// Priority: jalr, then jal, then a taken branch, else PC + 4.
+// Only one of branch/jal/jalr can be 1, so the order is only explicit.
+// =============================================================================
 module branch_logic (
     input  logic       branch,      // from controller: this is a branch instruction
     input  logic       jal,         // from controller: JAL

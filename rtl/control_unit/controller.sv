@@ -1,8 +1,32 @@
 `timescale 1ns/1ps
 
+// =============================================================================
+// Module : controller
+// File   : rtl/control_unit/controller.sv
+// -----------------------------------------------------------------------------
 // Main decoder: opcode -> control signals for the whole RV32I base set.
 // The exact ALU operation comes from alu_decoder (via alu_kind),
 // the next-PC choice from branch_logic (via branch / jal / jalr).
+//
+// Control table ("-" = default, not used)
+//   opcode  reg_wr imm  alu_src a_sel   alu_kind mem_wr result  br jal jalr
+//   R       1      -    rdata2  rdata1  funct    0      ALU     0  0   0
+//   I-ALU   1      I    imm     rdata1  funct    0      ALU     0  0   0
+//   LOAD    1      I    imm     rdata1  ADD      0      load    0  0   0
+//   STORE   0      S    imm     rdata1  ADD      1      -       0  0   0
+//   BRANCH  0      B    rdata2  rdata1  branch   0      -       1  0   0
+//   JAL     1      J    -       -       -        0      PC+4    0  1   0
+//   JALR    1      I    imm     rdata1  ADD      0      PC+4    0  0   1
+//   LUI     1      U    imm     zero    ADD      0      ALU     0  0   0
+//   AUIPC   1      U    imm     PC      ADD      0      ALU     0  0   0
+//   other   0      I    rdata2  zero    ADD      0      ALU     0  0   0
+//
+// Notes
+//   - All outputs get a default before the case: no latches, and any
+//     unknown opcode (FENCE, ECALL, EBREAK, invalid) does nothing.
+//   - BRANCH and JAL set imm_src for the separate PC + imm adder.
+//   - funct3/funct7 validity is not checked.
+// =============================================================================
 module controller (
     input  logic [6:0] opcode,
     output logic       reg_write,   // write rd
