@@ -28,7 +28,7 @@ This folder documents what is implemented in `rtl/`, section by section.
 | Bus | `rtl/bus/` | [bus.md](bus.md) | ✅ Decoder, per-slave gating, read mux |
 | Peripherals | `rtl/periph/` | [periph.md](periph.md) | ✅ GPIO (32-bit, direction register), UART (8N1, 6 baud rates), timer (prescaler, compare) |
 | SoC | `rtl/soc/` | [soc.md](soc.md) | ✅ Core, memories, bus, peripherals, reset synchroniser |
-| Board | `rtl/board/`, `constraints/` | [board.md](board.md) | ✅ PLL (12 MHz), pins and timing constraints; place & route meets 12 MHz (16.57 MHz); runs on the board (program5: UART and LED) |
+| Board | `rtl/board/`, `constraints/` | [board.md](board.md) | ✅ PLL (12 MHz), pins and timing constraints; place & route meets 12 MHz (17.40 MHz); runs on the board (program5: UART and LED) |
 | Verification | `sim/`, `tests/`, `program/` | [verification.md](verification.md) | ✅ Unit tests for every block, SoC programs (RAM, control flow, GPIO, timer, UART), official riscv-tests 40/40 |
 
 ## ISA coverage
@@ -137,7 +137,7 @@ Unused select value `11` gives `'x` in every `mux3` (don't care).
 | Registers | 398 FF, 0 latches | 6,843 | 6% |
 | BSRAM | 2 (instruction memory, one register-file copy) | 26 | 8% |
 | Clock | 12 MHz (PLL output derived automatically) | — | — |
-| Fmax (after place & route) | **16.57 MHz** (17 logic levels) | — | meets 12 MHz with ~38% margin |
+| Fmax (after place & route) | **17.40 MHz** | — | meets 12 MHz with ~45% margin |
 
 Resource figures are from the falling-edge build; the fetch change moves no logic, so they should change little. Critical paths (full period): a load (instruction memory → register file → ALU address → data memory → result mux → register file) and a branch (instruction memory → register file → ALU compare → branch logic → PC mux → instruction memory address). Per-block breakdown: [soc.md](soc.md).
 
@@ -148,7 +148,7 @@ Block RAM reads only on a clock edge, so a single-cycle core must decide when, w
 | Version | Fetch | Result |
 |---|---|---|
 | 1 (tried, replaced) | Falling edge, address = PC. The PC changes at the rising edge, the instruction appears at the falling edge, and the datapath gets only the **second half** of the cycle | Synthesis estimate 14.45 MHz, but after place & route **8.74 MHz**: below the 12 MHz target. Routing delay pushed the half-period load path to about 57 ns against 41.7 ns available |
-| 2 (current) | Rising edge, address = **next PC** (PC mux output, 0 during reset). The PC register and the memory capture the same address on the same edge, so the instruction for the new PC is ready a clock-to-output delay after the edge | The datapath gets the **full** period. First place & route: **16.57 MHz** (17 logic levels), +38% margin at 12 MHz |
+| 2 (current) | Rising edge, address = **next PC** (PC mux output, 0 during reset). The PC register and the memory capture the same address on the same edge, so the instruction for the new PC is ready a clock-to-output delay after the edge | The datapath gets the **full** period. After place & route: **17.40 MHz**, +45% margin at 12 MHz |
 
 Same logic depth, double the time: that is the whole gain. The instruction is still for the current PC in every cycle, so the ISA behaviour and all cycle counts (official tests included) are unchanged. Cost: the core needs a second instruction-port output (`instruction_addr`), and a pipelined core with stalls will need a hold on the memory read.
 

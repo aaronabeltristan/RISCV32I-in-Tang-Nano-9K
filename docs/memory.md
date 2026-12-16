@@ -18,7 +18,7 @@
 
 **Rising-edge fetch:** block RAM reads only on a clock edge. The core drives `address` with the next PC (the PC mux output, 0 during reset), so on each rising edge the PC register and the memory capture the same address, and the instruction for the new PC is ready right after the edge. The datapath has the full cycle.
 
-**History:** the first version read on the falling edge with address = PC, leaving the datapath only the second half of the cycle. After place & route that gave 8.74 MHz, below the 12 MHz target; the rising-edge version reached 16.57 MHz. Details: [README](README.md#design-history-instruction-fetch).
+**History:** the first version read on the falling edge with address = PC, leaving the datapath only the second half of the cycle. After place & route that gave 8.74 MHz, below the 12 MHz target; the rising-edge version reached 17.40 MHz. Details: [README](README.md#design-history-instruction-fetch).
 
 **Synthesis notes:**
 - Gowin treats the never-written memory as a ROM and reads its contents. With a program that has no branches, jumps or memory accesses (`program1.hex`), synthesis proved most of the core unused and removed it. The SoC currently uses `program3.hex`.

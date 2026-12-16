@@ -74,7 +74,7 @@ The GPIO tri-state pin buffers are not in the SoC: they are in the board top ([b
 | rst_synchronizer | 2 | 1 | — | — |
 | **Total** | **398** | **~1,910** | **158** | 144 RAM16, 2 BSRAM |
 
-Synthesis merges small modules (controller, branch_logic, load_unit, the bus read mux) into their parents, so they appear inside other blocks' numbers. With the board top: 2,990 logic (35%). Fmax after place & route: 16.57 MHz at 12 MHz (rising-edge fetch; the falling-edge version reached only 8.74 MHz).
+Synthesis merges small modules (controller, branch_logic, load_unit, the bus read mux) into their parents, so they appear inside other blocks' numbers. With the board top: 2,990 logic (35%). Fmax after place & route: 17.40 MHz at 12 MHz (rising-edge fetch; the falling-edge version reached only 8.74 MHz).
 
 ## Verification
 
