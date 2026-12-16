@@ -2,6 +2,8 @@
 
 Single-cycle RV32I processor in SystemVerilog, built into a small SoC (memory-mapped GPIO, UART and timer on a simple bus) for the Sipeed Tang Nano 9K (Gowin GW1NR-LV9QN88PC6/I5). Every instruction completes in one clock cycle; the system clock is 12 MHz, generated from the 27 MHz crystal by the on-chip PLL.
 
+**Runs on the board:** `program/program5` computes the Fibonacci sequence F(0)–F(47) and prints it over the **UART** (115200 baud, 8N1) to a PC terminal through the board's USB serial port, one line every 250 ms, with LED0 toggling on each line.
+
 This folder documents what is implemented in `rtl/`, section by section.
 
 ## Diagrams
@@ -28,7 +30,7 @@ This folder documents what is implemented in `rtl/`, section by section.
 | Bus | `rtl/bus/` | [bus.md](bus.md) | ✅ Decoder, per-slave gating, read mux |
 | Peripherals | `rtl/periph/` | [periph.md](periph.md) | ✅ GPIO (32-bit, direction register), UART (8N1, 6 baud rates), timer (prescaler, compare) |
 | SoC | `rtl/soc/` | [soc.md](soc.md) | ✅ Core, memories, bus, peripherals, reset synchroniser |
-| Board | `rtl/board/`, `constraints/` | [board.md](board.md) | ✅ PLL (12 MHz), pins and timing constraints; place & route meets 12 MHz (17.40 MHz); runs on the board (program5: UART and LED) |
+| Board | `rtl/board/`, `constraints/` | [board.md](board.md) | ✅ PLL (12 MHz), pins and timing constraints; place & route meets 12 MHz (17.40 MHz); runs on the board: program5 prints the Fibonacci sequence over UART, LED0 toggles |
 | Verification | `sim/`, `tests/`, `program/` | [verification.md](verification.md) | ✅ Unit tests for every block, SoC programs (RAM, control flow, GPIO, timer, UART), official riscv-tests 40/40 |
 
 ## ISA coverage
