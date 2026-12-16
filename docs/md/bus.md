@@ -4,7 +4,7 @@
 
 Connects the core's data port (the only bus master) to the four slaves: data memory (RAM), GPIO, UART and timer. A simple zero-wait bus: every access completes in the same clock, because the single-cycle core cannot stall. There is no handshake.
 
-![bus_interconnect](bus_interconnect_diagram.svg)
+![bus_interconnect](../svg/bus_interconnect_diagram.svg)
 
 | Module | Instances | Role |
 |---|---|---|

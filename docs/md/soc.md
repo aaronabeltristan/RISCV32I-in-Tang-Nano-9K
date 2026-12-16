@@ -2,7 +2,7 @@
 
 **Folder:** `rtl/soc/` · **Module:** `rv32i_soc` · **Status:** ✅ core, memories, bus and peripherals connected
 
-![RV32I SoC](rv32i_soc_diagram.svg)
+![RV32I SoC](../svg/rv32i_soc_diagram.svg)
 
 ## Contents
 

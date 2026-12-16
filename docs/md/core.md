@@ -2,7 +2,7 @@
 
 **Folder:** `rtl/core/` · **Module:** `rv32i_core` · **Status:** ✅ complete
 
-![rv32i_core](rv32i_core_block_diagram.svg)
+![rv32i_core](../svg/rv32i_core_block_diagram.svg)
 
 The processor itself: control unit and datapath, but no memories. The instruction port connects to the instruction memory; the data port is the bus master of `bus_interconnect`, which leads to the RAM and the peripherals ([bus.md](bus.md)).
 
@@ -63,5 +63,5 @@ The processor itself: control unit and datapath, but no memories. The instructio
 - **Reset gating:** the instruction at address 0 is decoded during reset; `& ~rst` stops it from writing or reading.
 - **Why a read strobe:** `dmem_addr` is the ALU result in every cycle, so a peripheral cannot tell a load from an instruction whose result happens to equal its address. `dmem_read` marks real loads; the UART uses it to clear RX_VALID only on a real read of DATA.
 - **No combinational loop:** `alu_op` depends only on the instruction; `pc_src` depends on the ALU's `zero` flag afterwards.
-- **Rising-edge fetch:** the instruction memory reads the next PC on the edge that loads the PC, so the instruction is ready right after the edge and every path has the full period. The reset mux makes word 0 ready when reset ends. (The first version fetched on the falling edge and failed 12 MHz after place & route; see [README](README.md#design-history-instruction-fetch).)
+- **Rising-edge fetch:** the instruction memory reads the next PC on the edge that loads the PC, so the instruction is ready right after the edge and every path has the full period. The reset mux makes word 0 ready when reset ends. (The first version fetched on the falling edge and failed 12 MHz after place & route; see [README](../README.md#design-history-instruction-fetch).)
 - **Critical paths:** a load (instruction → register file → ALU → data bus → result mux → register file) and a taken branch (instruction → register file → ALU compare → branch logic → PC mux → instruction memory address).

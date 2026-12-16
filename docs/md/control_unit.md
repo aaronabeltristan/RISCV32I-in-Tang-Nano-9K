@@ -2,7 +2,7 @@
 
 **Folder:** `rtl/control_unit/` · **Status:** ✅ complete for RV32I
 
-![control_unit](control_unit_diagram.svg)
+![control_unit](../svg/control_unit_diagram.svg)
 
 | Module | Type | Role |
 |---|---|---|

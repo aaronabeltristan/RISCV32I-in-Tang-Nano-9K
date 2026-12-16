@@ -2,7 +2,7 @@
 
 **Folder:** `rtl/datapath/` · **Status:** ✅ complete
 
-![datapath](datapath_diagram.svg)
+![datapath](../svg/datapath_diagram.svg)
 
 | Module | Type | Role |
 |---|---|---|

@@ -8,30 +8,30 @@ This documentation covers what is implemented in `rtl/`, section by section.
 
 ## Diagrams
 
-**System: board top, SoC, bus and peripherals** (`rv32i_soc_diagram.svg`)
+**System: board top, SoC, bus and peripherals** (`svg/rv32i_soc_diagram.svg`)
 
-![RV32I SoC on the Tang Nano 9K](rv32i_soc_diagram.svg)
+![RV32I SoC on the Tang Nano 9K](svg/rv32i_soc_diagram.svg)
 
-**Inside the core** (`rv32i_core_block_diagram.svg`): datapath and control unit, with the mux select codes and the data bus port.
+**Inside the core** (`svg/rv32i_core_block_diagram.svg`): datapath and control unit, with the mux select codes and the data bus port.
 
-![RV32I single-cycle core](rv32i_core_block_diagram.svg)
+![RV32I single-cycle core](svg/rv32i_core_block_diagram.svg)
 
-**Bus** (`bus_interconnect_diagram.svg`): see [bus.md](bus.md).
+**Bus** (`svg/bus_interconnect_diagram.svg`): see [bus.md](md/bus.md).
 
 ## Implementation status
 
 | Section | Folder | Document | Status |
 |---|---|---|---|
-| Core | `rtl/core/` | [core.md](core.md) | ✅ Complete: datapath and control wired, reset gating, read strobe |
-| Control unit | `rtl/control_unit/` | [control_unit.md](control_unit.md) | ✅ Complete: all RV32I opcodes decoded |
-| Datapath | `rtl/datapath/` | [datapath.md](datapath.md) | ✅ Complete: PC, adders, muxes, JALR mask, immediates, register file, ALU |
-| Load/store unit | `rtl/lsu/` | [lsu.md](lsu.md) | ✅ Complete for aligned accesses |
-| Memories | `rtl/memory/` | [memory.md](memory.md) | ✅ Instruction memory 4 KB (block RAM, or LUT ROM for small programs), data memory 1 KB (shadow SRAM) |
-| Bus | `rtl/bus/` | [bus.md](bus.md) | ✅ Decoder, per-slave gating, read mux |
-| Peripherals | `rtl/periph/` | [periph.md](periph.md) | ✅ GPIO (32-bit, direction register), UART (8N1, 6 baud rates), timer (prescaler, compare) |
-| SoC | `rtl/soc/` | [soc.md](soc.md) | ✅ Core, memories, bus, peripherals, reset synchroniser |
-| Board | `rtl/board/`, `constraints/` | [board.md](board.md) | ✅ PLL (12 MHz), pins and timing constraints; place & route meets 12 MHz (17.40 MHz); runs on the board: program5 prints the Fibonacci sequence over UART, LED0 toggles |
-| Verification | `sim/`, `tests/`, `program/` | [verification.md](verification.md) | ✅ Unit tests for every block, SoC programs (RAM, control flow, GPIO, timer, UART), official riscv-tests 40/40 |
+| Core | `rtl/core/` | [core.md](md/core.md) | ✅ Complete: datapath and control wired, reset gating, read strobe |
+| Control unit | `rtl/control_unit/` | [control_unit.md](md/control_unit.md) | ✅ Complete: all RV32I opcodes decoded |
+| Datapath | `rtl/datapath/` | [datapath.md](md/datapath.md) | ✅ Complete: PC, adders, muxes, JALR mask, immediates, register file, ALU |
+| Load/store unit | `rtl/lsu/` | [lsu.md](md/lsu.md) | ✅ Complete for aligned accesses |
+| Memories | `rtl/memory/` | [memory.md](md/memory.md) | ✅ Instruction memory 4 KB (block RAM, or LUT ROM for small programs), data memory 1 KB (shadow SRAM) |
+| Bus | `rtl/bus/` | [bus.md](md/bus.md) | ✅ Decoder, per-slave gating, read mux |
+| Peripherals | `rtl/periph/` | [periph.md](md/periph.md) | ✅ GPIO (32-bit, direction register), UART (8N1, 6 baud rates), timer (prescaler, compare) |
+| SoC | `rtl/soc/` | [soc.md](md/soc.md) | ✅ Core, memories, bus, peripherals, reset synchroniser |
+| Board | `rtl/board/`, `constraints/` | [board.md](md/board.md) | ✅ PLL (12 MHz), pins and timing constraints; place & route meets 12 MHz (17.40 MHz); runs on the board: program5 prints the Fibonacci sequence over UART, LED0 toggles |
+| Verification | `sim/`, `tests/`, `program/` | [verification.md](md/verification.md) | ✅ Unit tests for every block, SoC programs (RAM, control flow, GPIO, timer, UART), official riscv-tests 40/40 |
 
 ## ISA coverage
 
@@ -103,7 +103,7 @@ shared by the peripherals:  byte_reg (rtl/periph/common/byte_reg.sv), sync_2ff (
 | Timer | `0x8000_0200` | addr[31] = 1, addr[9:8] = 10 | CTRL, COUNT, CMP, STATUS, PRESCALE |
 | Unmapped | `0x8000_0300` | addr[31] = 1, addr[9:8] = 11 | Reads 0, writes ignored |
 
-Partial decoding: only addr[31], addr[9:8] and the register bits addr[4:2] are compared, so regions alias. Every address with bit 31 set is I/O; for example GPIO is also at `0xFFFF_F800`, reachable in one instruction as `-2048(x0)`. Register details: [periph.md](periph.md).
+Partial decoding: only addr[31], addr[9:8] and the register bits addr[4:2] are compared, so regions alias. Every address with bit 31 set is I/O; for example GPIO is also at `0xFFFF_F800`, reachable in one instruction as `-2048(x0)`. Register details: [periph.md](md/periph.md).
 
 ## Shared encodings
 
@@ -141,7 +141,7 @@ Unused select value `11` gives `'x` in every `mux3` (don't care).
 | Clock | 12 MHz (PLL output derived automatically) | — | — |
 | Fmax (after place & route) | **17.40 MHz** | — | meets 12 MHz with ~45% margin |
 
-The figures depend on the program: Gowin treats the instruction memory as a ROM and optimises the logic around its contents. Compared with the falling-edge build (program3: 2,990 logic, 398 FF, 144 RAM16): 50 fewer FF and 16 fewer RAM16, about 190 more LUT. Critical paths (full period): a load (instruction memory → register file → ALU address → data memory → result mux → register file) and a branch (instruction memory → register file → ALU compare → branch logic → PC mux → instruction memory address). Per-block breakdown: [soc.md](soc.md).
+The figures depend on the program: Gowin treats the instruction memory as a ROM and optimises the logic around its contents. Compared with the falling-edge build (program3: 2,990 logic, 398 FF, 144 RAM16): 50 fewer FF and 16 fewer RAM16, about 190 more LUT. Critical paths (full period): a load (instruction memory → register file → ALU address → data memory → result mux → register file) and a branch (instruction memory → register file → ALU compare → branch logic → PC mux → instruction memory address). Per-block breakdown: [soc.md](md/soc.md).
 
 ## Design history: instruction fetch
 

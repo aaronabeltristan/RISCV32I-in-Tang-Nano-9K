@@ -2,7 +2,7 @@
 
 **Folder:** `rtl/lsu/` · **Status:** ✅ complete for aligned accesses
 
-![lsu](lsu_diagram.svg)
+![lsu](../svg/lsu_diagram.svg)
 
 | Module | Role |
 |---|---|
