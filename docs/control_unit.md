@@ -2,6 +2,8 @@
 
 **Folder:** `rtl/control_unit/` · **Status:** ✅ complete for RV32I
 
+![control_unit](control_unit_diagram.svg)
+
 | Module | Type | Role |
 |---|---|---|
 | `control_unit` | wrapper | Groups the three decoders; the core sees one block |

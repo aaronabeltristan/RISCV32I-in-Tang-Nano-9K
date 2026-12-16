@@ -2,6 +2,8 @@
 
 **Folder:** `rtl/datapath/` · **Status:** ✅ complete
 
+![datapath](datapath_diagram.svg)
+
 | Module | Type | Role |
 |---|---|---|
 | `program_counter` | 32 FF | Current PC |

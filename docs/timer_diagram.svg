@@ -1,0 +1,133 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="700" viewBox="0 0 1120 700" xmlns:c2pa="http://c2pa.org/manifest"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker><linearGradient id="g_pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient><linearGradient id="g_comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2CC"/><stop offset="1" stop-color="#FFD966"/></linearGradient><linearGradient id="g_seq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D5E8D4"/><stop offset="1" stop-color="#97D077"/></linearGradient><linearGradient id="g_cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8CECC"/><stop offset="1" stop-color="#EA6B66"/></linearGradient><linearGradient id="g_mem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DAE8FC"/><stop offset="1" stop-color="#7EA6E0"/></linearGradient><linearGradient id="g_clk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6CC"/><stop offset="1" stop-color="#FFB570"/></linearGradient></defs><rect width="1120" height="700" fill="#fff"/>
+<rect x="10" y="10" width="1100" height="680" fill="none" stroke="#000" stroke-width="1.5"/>
+<rect x="710.6" y="20" width="379.4" height="52" fill="#fff" stroke="#666"/>
+<text x="722.5999999999999" y="37" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start" font-weight="bold">LEGEND</text>
+<rect x="722.6" y="49" width="13" height="13" fill="url(#g_comb)" stroke="#D6B656"/>
+<text x="742.6" y="60" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">Combinational</text>
+<rect x="845.2" y="49" width="13" height="13" fill="url(#g_seq)" stroke="#82B366"/>
+<text x="865.2" y="60" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">Sequential</text>
+<line x1="949.2" y1="56" x2="963.2" y2="56" stroke="#B85450" stroke-width="1.7"/>
+<text x="969.2" y="60" font-family="Helvetica" font-size="10" fill="#000" text-anchor="start">control signal</text>
+<text x="36" y="44" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">timer  (0x8000_0200)</text>
+<text x="38" y="62" font-family="Helvetica" font-size="11" fill="#444" text-anchor="start">32-bit up-counter with prescaler and compare. MATCH is set when COUNT = CMP while enabled; cleared by</text>
+<text x="38" y="76" font-family="Helvetica" font-size="11" fill="#444" text-anchor="start">writing 1 (W1C).</text>
+<rect x="170" y="85" width="920" height="540" rx="10" fill="none" stroke="#82B366" stroke-width="1.3" stroke-dasharray="7 4"/>
+<text x="184" y="105" font-family="Helvetica" font-size="11" fill="#82B366" text-anchor="start" font-weight="bold">timer</text>
+<rect x="30" y="119" width="120" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
+<text x="90.0" y="134.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">sel</text>
+<rect x="30" y="149" width="120" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
+<text x="90.0" y="164.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">addr [31:0]</text>
+<rect x="30" y="179" width="120" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
+<text x="90.0" y="194.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">byte_en [3:0]</text>
+<rect x="30" y="429" width="120" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
+<text x="90.0" y="444.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">wdata [31:0]</text>
+<rect x="30" y="519" width="120" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
+<text x="90.0" y="534.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rdata [31:0] → bus</text>
+<rect x="200" y="110" width="160" height="180" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="280.0" y="154.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">write decode</text>
+<text x="280.0" y="169.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">reg_sel = addr[4:2]</text>
+<text x="280.0" y="180.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
+<text x="280.0" y="191.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">ctrl_we, prescale_we,</text>
+<text x="280.0" y="202.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">cmp_we, count_we:</text>
+<text x="280.0" y="213.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">byte_en when that</text>
+<text x="280.0" y="224.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">register is selected</text>
+<text x="280.0" y="235.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
+<text x="280.0" y="246.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">status_clear: write to</text>
+<text x="280.0" y="257.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">STATUS with bit 0 = 1</text>
+<polyline points="150,130 198,130" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="150,160 198,160" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="150,190 198,190" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="500" y="105" width="160" height="50" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="580.0" y="128.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">CTRL  (0x00)</text>
+<text x="580.0" y="143.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">bit 0 = EN</text>
+<polyline points="506,155 511,148 516,155" fill="none" stroke="#82B366" stroke-width="1.3"/>
+<rect x="500" y="180" width="160" height="50" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="580.0" y="203.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">PRESCALE  (0x10)</text>
+<text x="580.0" y="218.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">byte_reg</text>
+<polyline points="506,230 511,223 516,230" fill="none" stroke="#82B366" stroke-width="1.3"/>
+<rect x="500" y="255" width="160" height="50" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="580.0" y="278.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">CMP  (0x08)</text>
+<text x="580.0" y="293.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">byte_reg</text>
+<polyline points="506,305 511,298 516,305" fill="none" stroke="#82B366" stroke-width="1.3"/>
+<rect x="500" y="330" width="160" height="60" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="580.0" y="353.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">COUNT  (0x04)</text>
+<text x="580.0" y="368.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">timer_counter</text>
+<text x="580.0" y="379.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">+1 on tick; a write wins</text>
+<polyline points="506,390 511,383 516,390" fill="none" stroke="#82B366" stroke-width="1.3"/>
+<polyline points="360,120 498,120" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="369.0" y="106.0" width="37.4" height="11" fill="#fff"/>
+<text x="372" y="114" font-family="Helvetica" font-size="8" fill="#B85450" text-anchor="start">ctrl_we</text>
+<polyline points="360,195 498,195" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="369.0" y="181.0" width="55.3" height="11" fill="#fff"/>
+<text x="372" y="189" font-family="Helvetica" font-size="8" fill="#B85450" text-anchor="start">prescale_we</text>
+<polyline points="360,270 498,270" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="369.0" y="256.0" width="32.9" height="11" fill="#fff"/>
+<text x="372" y="264" font-family="Helvetica" font-size="8" fill="#B85450" text-anchor="start">cmp_we</text>
+<polyline points="330,290 330,345 498,345" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="369.0" y="331.0" width="41.8" height="11" fill="#fff"/>
+<text x="372" y="339" font-family="Helvetica" font-size="8" fill="#B85450" text-anchor="start">count_we</text>
+<polyline points="150,440 470,440 470,140 498,140" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="197.0" y="425.0" width="31.2" height="12" fill="#fff"/>
+<text x="200" y="434" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">wdata</text>
+<polyline points="470,215 498,215" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="470" cy="215" r="2.8" fill="#444"/>
+<polyline points="470,290 498,290" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="470" cy="290" r="2.8" fill="#444"/>
+<polyline points="470,370 498,370" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<circle cx="470" cy="370" r="2.8" fill="#444"/>
+<rect x="720" y="160" width="160" height="70" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="800.0" y="188.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">timer_prescaler</text>
+<text x="800.0" y="203.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">tick every PRESCALE + 1</text>
+<text x="800.0" y="214.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">clocks while EN = 1</text>
+<polyline points="726,230 731,223 736,230" fill="none" stroke="#82B366" stroke-width="1.3"/>
+<polyline points="660,130 690,130 690,180 718,180" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="663.0" y="116.0" width="15.0" height="11" fill="#fff"/>
+<text x="666" y="124" font-family="Helvetica" font-size="8" fill="#333333" text-anchor="start">EN</text>
+<circle cx="690" cy="130" r="2.8" fill="#444"/>
+<polyline points="660,205 718,205" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="800,230 800,360 662,360" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="803.0" y="292.0" width="23.9" height="11" fill="#fff"/>
+<text x="806" y="300" font-family="Helvetica" font-size="8" fill="#333333" text-anchor="start">tick</text>
+<rect x="900" y="300" width="165" height="90" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="982.5" y="332.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">MATCH  (STATUS[0])</text>
+<text x="982.5" y="347.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">set: EN and COUNT = CMP</text>
+<text x="982.5" y="358.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">clear: status_clear (W1C)</text>
+<text x="982.5" y="369.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">set wins over clear</text>
+<polyline points="906,390 911,383 916,390" fill="none" stroke="#82B366" stroke-width="1.3"/>
+<polyline points="690,130 980,130 980,298" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="983.0" y="172.0" width="15.0" height="11" fill="#fff"/>
+<text x="986" y="180" font-family="Helvetica" font-size="8" fill="#333333" text-anchor="start">EN</text>
+<polyline points="660,280 850,280 850,320 898,320" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="853.0" y="266.0" width="19.4" height="11" fill="#fff"/>
+<text x="856" y="274" font-family="Helvetica" font-size="8" fill="#333333" text-anchor="start">CMP</text>
+<polyline points="660,375 898,375" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="817.0" y="361.0" width="28.4" height="11" fill="#fff"/>
+<text x="820" y="369" font-family="Helvetica" font-size="8" fill="#333333" text-anchor="start">COUNT</text>
+<polyline points="300,290 300,420 940,420 940,392" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="597.0" y="405.0" width="66.5" height="12" fill="#fff"/>
+<text x="600" y="414" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">status_clear</text>
+<polygon points="632,465 560,484.5 560,575.5 632,595" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="628" y="489.6666666666667" font-family="Helvetica" font-size="8" fill="#000" text-anchor="end">000 CTRL</text>
+<text x="628" y="511.3333333333333" font-family="Helvetica" font-size="8" fill="#000" text-anchor="end">001 COUNT</text>
+<text x="628" y="533.0" font-family="Helvetica" font-size="8" fill="#000" text-anchor="end">010 CMP</text>
+<text x="628" y="554.6666666666666" font-family="Helvetica" font-size="8" fill="#000" text-anchor="end">011 STATUS</text>
+<text x="628" y="576.3333333333334" font-family="Helvetica" font-size="8" fill="#000" text-anchor="end">100 PRESCALE</text>
+<text x="596" y="459" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle" font-weight="bold">read mux (select = reg_sel, else 0)</text>
+<rect x="660.0" y="478.7" width="32.0" height="16" rx="8" fill="#fff" stroke="#82B366" stroke-width="1.2"/>
+<text x="676.0" y="490.1666666666667" font-family="Helvetica" font-size="8" fill="#82B366" text-anchor="middle">CTRL</text>
+<polyline points="660,486.6666666666667 634,486.6666666666667" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="660.0" y="500.3" width="37.0" height="16" rx="8" fill="#fff" stroke="#82B366" stroke-width="1.2"/>
+<text x="678.5" y="511.8333333333333" font-family="Helvetica" font-size="8" fill="#82B366" text-anchor="middle">COUNT</text>
+<polyline points="660,508.3333333333333 634,508.3333333333333" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="660.0" y="522.0" width="27.0" height="16" rx="8" fill="#fff" stroke="#82B366" stroke-width="1.2"/>
+<text x="673.5" y="533.5" font-family="Helvetica" font-size="8" fill="#82B366" text-anchor="middle">CMP</text>
+<polyline points="660,530.0 634,530.0" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="660.0" y="543.7" width="127.0" height="16" rx="8" fill="#fff" stroke="#82B366" stroke-width="1.2"/>
+<text x="723.5" y="555.1666666666666" font-family="Helvetica" font-size="8" fill="#82B366" text-anchor="middle">STATUS = {31'b0, MATCH}</text>
+<polyline points="660,551.6666666666666 634,551.6666666666666" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<rect x="660.0" y="565.3" width="52.0" height="16" rx="8" fill="#fff" stroke="#82B366" stroke-width="1.2"/>
+<text x="686.0" y="576.8333333333334" font-family="Helvetica" font-size="8" fill="#82B366" text-anchor="middle">PRESCALE</text>
+<polyline points="660,573.3333333333334 634,573.3333333333334" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<polyline points="560,530.0 152,530.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
+<text x="185" y="650" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">The read mux inputs are named nets: each comes from the register with that name (no wire drawn, to keep the figure readable).</text>
+<text x="185" y="665" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">re is not used: no timer read has a side effect. At 12 MHz, PRESCALE = 11 gives 1 µs ticks.</text><metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo0ZDJmYjBmNS01NDNjLTQxNjMtYTEwZS02NDc1NmI3MDIyZjIAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaOtdMFKDMiLOeGM8vB70p9wAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDpiM2RjZGJiZS03N2QxLTQxZjAtODkwMC1mNTRhNWUyN2Q5NDNscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo+d4J/ov4vKrFcPa96TCenwAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggMvlaQnpzIhHNrnrsR1KiSyoTSHnZVu/t3g6BwohvZkGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaI8nspsq8R89jb2GFBd7oZcAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYICrvwa/iEFPfD4opMb7MjDrYwgkkBeCkyrhxqogn5T7pZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GUCWZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjRkMmZiMGY1LTU0M2MtNDE2My1hMTBlLTY0NzU2YjcwMjJmMi9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjcxNGE5OTExLWUzNWMtNDMzZC1hYmI3LTFmMmQ3NWEwY2FhZXJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAy+VpCenMiEc2ueuxHUqJLKhNIedlW7+3eDoHCiG9mQaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggUsbIm2NyjhIWG0AtVUq6zOKWzJIb1wctBp9pG6dj2RCiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFggaD1z4t7Ntq0rChAdc1Vx7HGBITtF6fu0YE+oP9pRUit0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQAZUip/rzbernR76HQYxYIAzgyi3mObAEPRA4rtCoJziTLZReWYkSm9cI2ab/oNXo0CYvJIkJffVhije0r40uKM=</c2pa:manifest></metadata></svg>

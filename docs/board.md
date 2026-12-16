@@ -2,6 +2,8 @@
 
 **Folders:** `rtl/board/`, `constraints/` · **Module:** `tang_nano_9k_top` · **Status:** ✅ place & route meets 12 MHz; runs on the board
 
+![tang_nano_9k_top](board_diagram.svg)
+
 ## Device
 
 | Item | Value |

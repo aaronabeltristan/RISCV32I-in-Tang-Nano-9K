@@ -2,6 +2,8 @@
 
 **Folder:** `rtl/lsu/` · **Status:** ✅ complete for aligned accesses
 
+![lsu](lsu_diagram.svg)
+
 | Module | Role |
 |---|---|
 | `lsu` | Wrapper; the only boundary between the core and data memory |

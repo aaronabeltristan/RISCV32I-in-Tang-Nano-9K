@@ -2,6 +2,8 @@
 
 **Folder:** `rtl/core/` · **Module:** `rv32i_core` · **Status:** ✅ complete
 
+![rv32i_core](rv32i_core_block_diagram.svg)
+
 The processor itself: control unit and datapath, but no memories. The instruction port connects to the instruction memory; the data port is the bus master of `bus_interconnect`, which leads to the RAM and the peripherals ([bus.md](bus.md)).
 
 ## Ports

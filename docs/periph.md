@@ -35,6 +35,8 @@ All three use the same slave interface and the same conventions:
 
 ## GPIO: `0x8000_0000`
 
+![gpio](gpio_diagram.svg)
+
 **Files:** `rtl/periph/gpio/gpio.sv`, `rtl/periph/gpio/gpio_tristate.sv`
 
 32-bit general-purpose I/O with a direction register: every pin can be an input or an output, chosen by software at run time.
@@ -60,6 +62,8 @@ All three use the same slave interface and the same conventions:
 ---
 
 ## UART: `0x8000_0100`
+
+![uart](uart_diagram.svg)
 
 **Files:** `rtl/periph/uart/uart.sv`, `uart_tx.sv`, `uart_rx.sv`, `baud_table.sv`
 
@@ -97,6 +101,8 @@ All three use the same slave interface and the same conventions:
 ---
 
 ## Timer: `0x8000_0200`
+
+![timer](timer_diagram.svg)
 
 **Files:** `rtl/periph/timer/timer.sv`, `timer_prescaler.sv`, `timer_counter.sv`
 
