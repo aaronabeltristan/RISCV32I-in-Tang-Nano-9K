@@ -16,6 +16,7 @@
 //   dmem_addr     out 32   data memory byte address (ALU result)
 //   dmem_wdata    out 32   store data, already placed in its byte lanes
 //   dmem_byte_en  out  4   byte-lane write enables (0000 = no store)
+//   dmem_read     out  1   read strobe: 1 during a load (0 during reset)
 //   dmem_rdata    in  32   data memory read word (asynchronous)
 //
 // Datapath per instruction class
@@ -38,7 +39,7 @@
 //
 // Notes
 //   - During reset the instruction at address 0 is still decoded, so
-//     reg_write and mem_write are gated with ~rst.
+//     reg_write, mem_write and mem_read are gated with ~rst.
 //   - FENCE, ECALL, EBREAK and other SYSTEM instructions do nothing (PC + 4).
 //   - The instruction arrives at the falling edge (see instruction_memory),
 //     so the whole datapath must settle in half a clock period.
@@ -55,6 +56,7 @@ module rv32i_core (
     output logic [31:0] dmem_addr,
     output logic [31:0] dmem_wdata,
     output logic [3:0]  dmem_byte_en,
+    output logic        dmem_read,
     input  logic [31:0] dmem_rdata
 );
 
@@ -65,6 +67,7 @@ module rv32i_core (
     logic [1:0] a_sel;
     logic [3:0] alu_op;
     logic       mem_write;
+    logic       mem_read;
     logic [1:0] result_src;
     logic [1:0] pc_src;         // next-PC select, from branch_logic
 
@@ -90,6 +93,7 @@ module rv32i_core (
         .a_sel       (a_sel),
         .alu_op      (alu_op),
         .mem_write   (mem_write),
+        .mem_read    (mem_read),
         .result_src  (result_src),
         .pc_src      (pc_src)
     );
@@ -97,7 +101,7 @@ module rv32i_core (
     pc_adder u_pc_plusimm (    // branch / JAL target
         .A(pc_current),
         .B(imm32),
-        .out(pc_plusimm) 
+        .out(pc_plusimm)
     );
 
     pc_adder u_pc_plus4 (    // next sequential PC, return address
@@ -181,6 +185,9 @@ module rv32i_core (
         .mem_wdata   (dmem_wdata),
         .mem_byte_en (dmem_byte_en)
     );
+
+    // read strobe for the bus: 1 during a load; no reads during reset
+    assign dmem_read = mem_read & ~rst;
 
     // result mux: 00 = ALU, 01 = load data, 10 = PC + 4 (matches controller RES_*)
     mux3 u_result_mux (

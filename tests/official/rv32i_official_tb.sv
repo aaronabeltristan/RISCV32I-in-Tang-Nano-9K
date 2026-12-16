@@ -42,6 +42,7 @@ module rv32i_official_tb;
         .dmem_addr    (dmem_addr),
         .dmem_wdata   (dmem_wdata),
         .dmem_byte_en (dmem_byte_en),
+        .dmem_read    (),
         .dmem_rdata   (dmem_rdata)
     );
 

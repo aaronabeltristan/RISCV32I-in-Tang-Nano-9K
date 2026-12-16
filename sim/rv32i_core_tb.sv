@@ -49,6 +49,7 @@ module rv32i_core_tb;
         .dmem_addr    (dmem_addr),
         .dmem_wdata   (dmem_wdata),
         .dmem_byte_en (dmem_byte_en),
+        .dmem_read    (),
         .dmem_rdata   (dmem_rdata)
     );
 
@@ -84,7 +85,7 @@ module rv32i_core_tb;
     // ---------- trace: what is about to be written at each rising edge ----------
     always @(posedge clk) if (!rst)
         $display("t=%0t  PC=%h  instr=%h  reg_write=%b  rd=x%0d  result=%h  pc_src=%b  byte_en=%b",
-                 $time, pc_to_imem, instruction, dut.reg_write, dut.rd, dut.result,
+                 $time, pc_to_imem, instruction, dut.reg_write, instruction[11:7], dut.result,
                  dut.pc_src, dmem_byte_en);
 
     // ---------- helpers ----------
@@ -212,4 +213,4 @@ module rv32i_core_tb;
         else             $display("FAIL: %0d errors in %0d checks", errors, checks);
         $finish;
     end
-endmodule
+endmodule   
