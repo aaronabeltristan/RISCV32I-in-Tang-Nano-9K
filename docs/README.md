@@ -1,10 +1,10 @@
-# RV32I SoC: Documentation
+# RV32I SoC on the Tang Nano 9K
 
 Single-cycle RV32I processor in SystemVerilog, built into a small SoC (memory-mapped GPIO, UART and timer on a simple bus) for the Sipeed Tang Nano 9K (Gowin GW1NR-LV9QN88PC6/I5). Every instruction completes in one clock cycle; the system clock is 12 MHz, generated from the 27 MHz crystal by the on-chip PLL.
 
 **Runs on the board:** `program/program5` computes the Fibonacci sequence F(0)–F(47) and prints it over the **UART** (115200 baud, 8N1) to a PC terminal through the board's USB serial port, one line every 250 ms, with LED0 toggling on each line.
 
-This folder documents what is implemented in `rtl/`, section by section.
+This documentation covers what is implemented in `rtl/`, section by section.
 
 ## Diagrams
 
