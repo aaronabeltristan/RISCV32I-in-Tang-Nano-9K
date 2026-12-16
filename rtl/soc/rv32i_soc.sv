@@ -27,29 +27,30 @@ module rv32i_soc #(
 ) (
     input  logic clk,
     input  logic rst,
-
+    
+    // ---------- core <-> instruction memory ----------
     output logic [31:0] pc_current,
     output logic [31:0] instruction
 );
-    
-
-    // ---------- core <-> instruction memory ----------
-    // logic [31:0] instruction;
-    // logic [31:0] pc_current;
 
     // ---------- core <-> data memory ----------
     logic [31:0] dmem_addr;
     logic [31:0] dmem_wdata;
     logic [3:0]  dmem_byte_en;
     logic [31:0] dmem_rdata;
+
+    //----------- rst logic ----------------
+    logic rst_sync;
     
-    // ---------- output debug pins -------------
-    assign dbg_pc = pc_current;
-    assign dbg_instruction = instruction;
+    rst_synchronizer rst_logic (
+        .clk(clk),
+        .rst_n(rst),
+        .rst_sync(rst_sync)
+    );
 
     rv32i_core u_core (
         .clk          (clk),
-        .rst          (rst),
+        .rst          (rst_sync),
         .instruction  (instruction),
         .pc_current   (pc_current),
         .dmem_addr    (dmem_addr),
