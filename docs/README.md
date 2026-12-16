@@ -129,17 +129,17 @@ Unused select value `11` gives `'x` in every `mux3` (don't care).
 | Reset | Button `rst_n` AND PLL lock → `rst_synchronizer` (2 FF) → synchronous active-high `rst` for the core and peripherals. Starts in reset after configuration |
 | Reset values | PC = 0; peripheral registers 0 (UART BAUD = 4); register file and memories are not cleared |
 
-## Synthesis (GW1NR-9, top = tang_nano_9k_top)
+## Synthesis (GW1NR-9, top = tang_nano_9k_top, program5)
 
 | Resource | Used | Device | % |
 |---|---|---|---|
-| Logic | 2,990 (1,968 LUT, 158 ALU, 144 RAM16) | 8,640 | 35% |
-| Registers | 398 FF, 0 latches | 6,843 | 6% |
-| BSRAM | 2 (instruction memory, one register-file copy) | 26 | 8% |
+| Logic | 3,085 (2,159 LUT, 158 ALU, 128 RAM16) | 8,640 | 36% |
+| Registers | 348 FF, 0 latches | 6,693 | 6% |
+| BSRAM | 2 (instruction memory, register file) | 26 | 8% |
 | Clock | 12 MHz (PLL output derived automatically) | — | — |
 | Fmax (after place & route) | **17.40 MHz** | — | meets 12 MHz with ~45% margin |
 
-Resource figures are from the falling-edge build; the fetch change moves no logic, so they should change little. Critical paths (full period): a load (instruction memory → register file → ALU address → data memory → result mux → register file) and a branch (instruction memory → register file → ALU compare → branch logic → PC mux → instruction memory address). Per-block breakdown: [soc.md](soc.md).
+The figures depend on the program: Gowin treats the instruction memory as a ROM and optimises the logic around its contents. Compared with the falling-edge build (program3: 2,990 logic, 398 FF, 144 RAM16): 50 fewer FF and 16 fewer RAM16, about 190 more LUT. Critical paths (full period): a load (instruction memory → register file → ALU address → data memory → result mux → register file) and a branch (instruction memory → register file → ALU compare → branch logic → PC mux → instruction memory address). Per-block breakdown: [soc.md](soc.md).
 
 ## Design history: instruction fetch
 

@@ -7,7 +7,7 @@
 | Item | Value |
 |---|---|
 | FPGA | Gowin GW1NR-LV9**QN88P**C6/I5 (the "P" variant has the on-chip PSRAM) |
-| Resources | 8,640 LUT4, 6,843 FF, 26 BSRAM, 17,280 bits of shadow SRAM |
+| Resources | 8,640 LUT4, 6,693 FF (as reported by Gowin), 26 BSRAM, 17,280 bits of shadow SRAM |
 | Crystal | 27 MHz on pin 52 |
 
 ## tang_nano_9k_top
