@@ -26,7 +26,7 @@ This documentation covers what is implemented in `rtl/`, section by section.
 | Control unit | `rtl/control_unit/` | [control_unit.md](control_unit.md) | ✅ Complete: all RV32I opcodes decoded |
 | Datapath | `rtl/datapath/` | [datapath.md](datapath.md) | ✅ Complete: PC, adders, muxes, JALR mask, immediates, register file, ALU |
 | Load/store unit | `rtl/lsu/` | [lsu.md](lsu.md) | ✅ Complete for aligned accesses |
-| Memories | `rtl/memory/` | [memory.md](memory.md) | ✅ Instruction memory 4 KB (block RAM), data memory 1 KB (shadow SRAM) |
+| Memories | `rtl/memory/` | [memory.md](memory.md) | ✅ Instruction memory 4 KB (block RAM, or LUT ROM for small programs), data memory 1 KB (shadow SRAM) |
 | Bus | `rtl/bus/` | [bus.md](bus.md) | ✅ Decoder, per-slave gating, read mux |
 | Peripherals | `rtl/periph/` | [periph.md](periph.md) | ✅ GPIO (32-bit, direction register), UART (8N1, 6 baud rates), timer (prescaler, compare) |
 | SoC | `rtl/soc/` | [soc.md](soc.md) | ✅ Core, memories, bus, peripherals, reset synchroniser |
@@ -137,7 +137,7 @@ Unused select value `11` gives `'x` in every `mux3` (don't care).
 |---|---|---|---|
 | Logic | 3,085 (2,159 LUT, 158 ALU, 128 RAM16) | 8,640 | 36% |
 | Registers | 348 FF, 0 latches | 6,693 | 6% |
-| BSRAM | 2 (instruction memory, register file) | 26 | 8% |
+| BSRAM | 2 (register file, one copy per read port) | 26 | 8% |
 | Clock | 12 MHz (PLL output derived automatically) | — | — |
 | Fmax (after place & route) | **17.40 MHz** | — | meets 12 MHz with ~45% margin |
 

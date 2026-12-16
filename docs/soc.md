@@ -61,20 +61,32 @@ The GPIO tri-state pin buffers are not in the SoC: they are in the board top ([b
 | `dmem_rdata` | From bus_read_mux |
 | Peripheral `rst` | `rst_sync`; the data memory has no reset |
 
-## Resources (synthesis, top = rv32i_soc, before the board top; falling-edge fetch, program3)
+## Resources (synthesis, top = tang_nano_9k_top, rising-edge fetch, program5)
 
-| Block | FF | LUT | ALU | Other |
-|---|---|---|---|---|
-| rv32i_core | 32 | 1,348 | 64 | 16 RAM16 + 1 BSRAM (register file) |
-| instruction_memory | 31 | 38 | — | 1 BSRAM |
-| data_memory | — | 256 | — | 128 RAM16 |
-| gpio | 128 | 22 | — | — |
-| uart | 75 | 121 | — | — |
-| timer | 130 | 92 | 94 | — |
-| rst_synchronizer | 2 | 1 | — | — |
-| **Total** | **398** | **~1,910** | **158** | 144 RAM16, 2 BSRAM |
+From Gowin's hierarchy view after synthesis:
 
-Synthesis merges small modules (controller, branch_logic, load_unit, the bus read mux) into their parents, so they appear inside other blocks' numbers. Current build with the board top and program5: 3,085 logic (36%), 348 FF, 128 RAM16, 2 BSRAM ([README](README.md)). Fmax after place & route: 17.40 MHz at 12 MHz (rising-edge fetch; the falling-edge version reached only 8.74 MHz).
+| Block | FF | LUT | ALU | BSRAM | SSRAM (RAM16) |
+|---|---|---|---|---|---|
+| rv32i_core | 32 | 1,288 | 64 | **2** (register file) | — |
+| instruction_memory | 31 | 372 | — | — | — |
+| data_memory | — | 256 | — | — | 128 |
+| bus_interconnect | — | merged into its neighbours | — | — | — |
+| gpio | 78 | 18 | — | — | — |
+| uart | 75 | 122 | — | — | — |
+| timer | 130 | 95 | 94 | — | — |
+| rst_synchronizer | 2 | 1 | — | — | — |
+| gpio_tristate (board top) | — | 7 | — | — | — |
+| **Total** | **348** | **2,159** | **158** | **2** | **128** |
+
+Inside the core: ALU 316 LUT + 32 ALU cells, the PC mux about 450 LUT, the result mux 288 LUT, the B mux 66, the A mux 41, the immediate generator 37, the PC register 32 FF, the two adders 32 ALU cells.
+
+**How Gowin mapped the memories (program-dependent):**
+- **Instruction memory → LUT ROM**, not block RAM. Program5 has 97 words, so Gowin builds the ROM from LUTs (372) plus a 31-bit output register. A larger program would move it back into block RAM.
+- **Register file → 2 BSRAM** (one copy per read port). The register file reads asynchronously in the RTL, but its read addresses (`instruction[19:15]`, `[24:20]`) come straight from the instruction register. Gowin moves that register into the block RAM's address register, which gives the same behaviour as an asynchronous read. This only works because the address comes from a register.
+- **Data memory → shadow SRAM** (128 RAM16, asynchronous). Its address is the ALU result, computed inside the cycle, so the same trick is impossible; block RAM would need an extra cycle per load.
+- GPIO uses 78 FF instead of 128: with program5 Gowin removes register bits it can prove stay constant. Another program can change this.
+
+Synthesis merges small modules (controller, branch_logic, load_unit, the bus decoder, gates and read mux) into their parents, so they appear inside other blocks' numbers. Total with the board top: 3,085 logic (36%). Fmax after place & route: 17.40 MHz at 12 MHz (rising-edge fetch; the falling-edge version reached only 8.74 MHz).
 
 ## Verification
 

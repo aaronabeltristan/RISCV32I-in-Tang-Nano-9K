@@ -4,7 +4,7 @@
 
 | Module | Size | Read | Write | Maps to |
 |---|---|---|---|---|
-| `instruction_memory` | 1024 × 32 (4 KB) | Synchronous, **rising** edge, address = next PC | None | Block RAM (1 BSRAM, pROM) |
+| `instruction_memory` | 1024 × 32 (4 KB) | Synchronous, **rising** edge, address = next PC | None | Block RAM; Gowin builds a LUT ROM instead for small programs (program5: 372 LUT + 31 FF) |
 | `data_memory` | 256 × 32 (1 KB) | Asynchronous | Rising edge, per byte lane | Shadow SRAM (128 RAM16); the RAM slave of the bus |
 
 ## instruction_memory

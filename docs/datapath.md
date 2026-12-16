@@ -64,7 +64,7 @@ The sign bit is always `instr[31]`; B and J targets are even, so bit 0 is implie
 
 - Write on the rising edge when `reg_write = 1` and `rd ≠ 0`.
 - Reads return 0 for x0.
-- Synthesis: two copies, one per read port (16 RAM16 + 1 BSRAM in the latest run). No reset loop.
+- Synthesis: two copies, one per read port, in **2 BSRAM**. The read addresses come from the instruction register, so Gowin moves that register into the block RAM's address register; the behaviour stays the same as an asynchronous read. No reset loop.
 
 ## alu
 
