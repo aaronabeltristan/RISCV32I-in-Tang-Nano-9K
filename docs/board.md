@@ -1,6 +1,6 @@
 # Board: Sipeed Tang Nano 9K
 
-**Folders:** `rtl/board/`, `constraints/` · **Module:** `tang_nano_9k_top` · **Status:** 🟡 synthesized; place & route and hardware test pending
+**Folders:** `rtl/board/`, `constraints/` · **Module:** `tang_nano_9k_top` · **Status:** 🟡 place & route meets 12 MHz; hardware test pending
 
 ## Device
 
@@ -22,7 +22,7 @@ The only module connected to pins.
 
 | Parameter | Default | Description |
 |---|---|---|
-| `IMEM_FILE` | `"../../program/program3.hex"` | Program, relative to `fpga/rv32i` |
+| `IMEM_FILE` | `"../../program/program5.hex"` | Program, relative to `fpga/rv32i` (program5: Fibonacci over UART) |
 | `GPIO_PINS` | 7 | GPIO bits that reach pins; must match the `.cst` |
 
 | Port | Dir | Width | Pin |
@@ -76,9 +76,11 @@ Only the 27 MHz input is declared; the PLL output clocks are derived from it.
 
 | Result | Value |
 |---|---|
-| Fmax (synthesis estimate) | 14.45 MHz against the 12 MHz constraint |
-| Half-period load path | ~34.6 ns used of 41.7 ns available |
-| Place & route | pending |
+| Fmax after place & route | **16.57 MHz** against the 12 MHz constraint (17 logic levels) |
+| Critical path | ~60.4 ns used of 83.3 ns available (full period) |
+| Earlier falling-edge fetch | 8.74 MHz after place & route: failed 12 MHz (half-period path ~57 ns of 41.7 ns) |
+
+If routing seems to hang at Routing Phase 2, turn off Project → Configuration → Place & Route → Route → **Run Timing Driven**; the timing report still checks the result.
 
 ## Gowin project
 

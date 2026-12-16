@@ -55,6 +55,7 @@ The GPIO tri-state pin buffers are not in the SoC: they are in the board top ([b
 
 | Signal | Connection |
 |---|---|
+| `instruction_addr` | From the core to the instruction memory address (next PC; rising-edge fetch) |
 | `dmem_addr`, `dmem_wdata` | From the core to every slave directly |
 | `dmem_byte_en`, `dmem_read` | Through bus_interconnect; each slave sees only its gated `byte_en` and `re` |
 | `dmem_rdata` | From bus_read_mux |
@@ -73,7 +74,7 @@ The GPIO tri-state pin buffers are not in the SoC: they are in the board top ([b
 | rst_synchronizer | 2 | 1 | — | — |
 | **Total** | **398** | **~1,910** | **158** | 144 RAM16, 2 BSRAM |
 
-Synthesis merges small modules (controller, branch_logic, load_unit, the bus read mux) into their parents, so they appear inside other blocks' numbers. With the board top: 2,990 logic (35%), Fmax 14.45 MHz at 12 MHz.
+Synthesis merges small modules (controller, branch_logic, load_unit, the bus read mux) into their parents, so they appear inside other blocks' numbers. With the board top: 2,990 logic (35%). Fmax after place & route: 16.57 MHz at 12 MHz (rising-edge fetch; the falling-edge version reached only 8.74 MHz).
 
 ## Verification
 

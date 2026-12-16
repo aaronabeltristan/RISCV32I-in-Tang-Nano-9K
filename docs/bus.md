@@ -69,7 +69,7 @@ The address is on the bus every cycle (it is the ALU result), so a slave cannot 
 
 ## Timing
 
-The decoder and read mux sit on the load path, the critical path of the core. Adding the bus raised the logic depth from 16 to 18 levels (Fmax from about 15.2 to about 14 MHz, synthesis estimates).
+The decoder and read mux sit on the load path, the critical path of the core. Adding the bus raised the logic depth from 16 to 18 levels (Fmax from about 15.2 to about 14 MHz, synthesis estimates, falling-edge fetch). With the rising-edge fetch the load path has the full period: 16.57 MHz after place & route.
 
 ## Verification
 

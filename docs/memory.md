@@ -4,7 +4,7 @@
 
 | Module | Size | Read | Write | Maps to |
 |---|---|---|---|---|
-| `instruction_memory` | 1024 × 32 (4 KB) | Synchronous, **falling** edge | None | Block RAM (1 BSRAM, pROM) |
+| `instruction_memory` | 1024 × 32 (4 KB) | Synchronous, **rising** edge, address = next PC | None | Block RAM (1 BSRAM, pROM) |
 | `data_memory` | 256 × 32 (1 KB) | Asynchronous | Rising edge, per byte lane | Shadow SRAM (128 RAM16); the RAM slave of the bus |
 
 ## instruction_memory
@@ -12,11 +12,13 @@
 | Item | Value |
 |---|---|
 | Parameter | `MEM_FILE` (default `"program/program1.hex"`) |
-| Ports | `clk`, `address [31:0]`, `instruction [31:0]` |
+| Ports | `clk`, `address [31:0]` (the core's `instruction_addr`), `instruction [31:0]` |
 | Address decode | `address[11:2]` |
 | Contents | `$readmemh(MEM_FILE, memory)` in an `initial` block; also initialises block RAM in synthesis |
 
-**Why the falling edge:** block RAM reads only on a clock edge. The PC changes at the rising edge, the instruction appears at the falling edge, and the datapath uses the second half of the cycle. Cost: about half the maximum clock frequency.
+**Rising-edge fetch:** block RAM reads only on a clock edge. The core drives `address` with the next PC (the PC mux output, 0 during reset), so on each rising edge the PC register and the memory capture the same address, and the instruction for the new PC is ready right after the edge. The datapath has the full cycle.
+
+**History:** the first version read on the falling edge with address = PC, leaving the datapath only the second half of the cycle. After place & route that gave 8.74 MHz, below the 12 MHz target; the rising-edge version reached 16.57 MHz. Details: [README](README.md#design-history-instruction-fetch).
 
 **Synthesis notes:**
 - Gowin treats the never-written memory as a ROM and reads its contents. With a program that has no branches, jumps or memory accesses (`program1.hex`), synthesis proved most of the core unused and removed it. The SoC currently uses `program3.hex`.

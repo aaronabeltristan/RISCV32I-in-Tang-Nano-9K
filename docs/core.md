@@ -11,7 +11,8 @@ The processor itself: control unit and datapath, but no memories. The instructio
 | `clk` | in | 1 | Clock |
 | `rst` | in | 1 | Synchronous reset, active high |
 | `instruction` | in | 32 | Instruction at `pc_current` |
-| `pc_current` | out | 32 | Current PC (instruction memory address) |
+| `pc_current` | out | 32 | Current PC (debug) |
+| `instruction_addr` | out | 32 | Next PC: instruction memory address (0 during reset) |
 | `dmem_addr` | out | 32 | Data memory byte address (ALU result) |
 | `dmem_wdata` | out | 32 | Store data, placed in its byte lanes |
 | `dmem_byte_en` | out | 4 | Byte-lane write enables; 0000 = no store |
@@ -29,6 +30,7 @@ The processor itself: control unit and datapath, but no memories. The instructio
 | PC + imm | `u_pc_plusimm` (pc_adder, B = imm32): branch and JAL target |
 | JALR target | `u_jalr_mask`: ALU result with bit 0 cleared |
 | PC mux | `u_pc_mux` (mux3): PC + 4 / PC + imm / JALR target, select `pc_src` |
+| Fetch address | `instruction_addr = rst ? 0 : pc_mux_out`: the memory reads the next PC on the same edge that loads the PC |
 | Immediate | `u_imm_gen` |
 | Register file | `u_regfile`, write enable `reg_write & ~rst` |
 | ALU A mux | `u_src_a_mux` (mux3): 0 / rdata1 / PC, select `a_sel` |
@@ -59,4 +61,5 @@ The processor itself: control unit and datapath, but no memories. The instructio
 - **Reset gating:** the instruction at address 0 is decoded during reset; `& ~rst` stops it from writing or reading.
 - **Why a read strobe:** `dmem_addr` is the ALU result in every cycle, so a peripheral cannot tell a load from an instruction whose result happens to equal its address. `dmem_read` marks real loads; the UART uses it to clear RX_VALID only on a real read of DATA.
 - **No combinational loop:** `alu_op` depends only on the instruction; `pc_src` depends on the ALU's `zero` flag afterwards.
-- **Critical path:** a load. It starts at the falling edge (instruction ready) and must reach the register file before the rising edge.
+- **Rising-edge fetch:** the instruction memory reads the next PC on the edge that loads the PC, so the instruction is ready right after the edge and every path has the full period. The reset mux makes word 0 ready when reset ends. (The first version fetched on the falling edge and failed 12 MHz after place & route; see [README](README.md#design-history-instruction-fetch).)
+- **Critical paths:** a load (instruction → register file → ALU → data bus → result mux → register file) and a taken branch (instruction → register file → ALU compare → branch logic → PC mux → instruction memory address).

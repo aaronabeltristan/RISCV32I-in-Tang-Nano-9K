@@ -11,7 +11,7 @@
 | `regfile_tb.sv` | regfile | Writes, reads, x0 | PASS |
 | `store_unit_tb.sv` | store_unit | Every size, offset, many values | PASS, ~25,640 checks |
 | `load_unit_tb.sv` | load_unit | Every load type and offset | PASS, ~10,029 checks |
-| `instruction_memory_tb.sv` | instruction_memory | Falling-edge read | PASS |
+| `instruction_memory_tb.sv` | instruction_memory | Rising-edge read, word addressing, address bits | PASS, 18 checks |
 | `bus_interconnect_tb.sv` | bus_interconnect | 20 directed + 10,000 random accesses vs. a reference model | PASS, 40,080 checks |
 | `gpio_tb.sv` | gpio, gpio_tristate | Directed + 2,000 random; simulated external device | PASS |
 | `timer_tb.sv` | timer | Cycle-accurate model compared every clock; 3,000 random | PASS |
@@ -50,6 +50,8 @@ Each test stops at its first ECALL; x3 (gp) = 1 means pass, 2n + 1 means case n 
 
 Run: `.\tests\official\run_official.ps1`. Details: `tests/official/README.md`.
 
+**Fetch check:** `rv32i_core_tb`, `rv32i_soc_tb` and the official testbench compare the instruction with the memory word at `pc_current` every cycle. A mismatch (fetch wired to the wrong PC, missing reset mux) stops the run at the first wrong cycle.
+
 ## Not verified yet
 
 | Area | Reason |
@@ -57,5 +59,4 @@ Run: `.\tests\official\run_official.ps1`. Details: `tests/official/README.md`.
 | ECALL / EBREAK traps | Not implemented |
 | Misaligned accesses | Not supported |
 | Board top (PLL) | Gowin primitive; not simulated with Icarus |
-| Timing after place & route | Only the synthesis estimate (14.45 MHz at 12 MHz) |
 | Hardware on the board | Pending the first board program |
