@@ -26,7 +26,7 @@ module rv32i_soc #(
     parameter int DMEM_WORDS = 256
 ) (
     input  logic clk,
-    input  logic rst,
+    input  logic rst_n,
     
     // ---------- core <-> instruction memory ----------
     output logic [31:0] pc_current,
@@ -44,7 +44,7 @@ module rv32i_soc #(
     
     rst_synchronizer rst_logic (
         .clk(clk),
-        .rst_n(rst),
+        .rst_n(rst_n),
         .rst_sync(rst_sync)
     );
 
