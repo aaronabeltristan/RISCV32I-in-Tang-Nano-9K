@@ -5,17 +5,17 @@
 // File   : rtl/soc/rst_synchronizer.sv
 // -----------------------------------------------------------------------------
 // Turns an asynchronous, active-low reset button into a synchronous,
-// active-high reset for the core.
+// active-high reset for the core and peripherals.
 //
 // Ports
 //   clk         in  1   clock
 //   rst_n       in  1   reset button, active low (pressed = 0), asynchronous
-//   stable_rst  out 1   synchronous reset, active high
+//   rst_sync    out 1   synchronous reset, active high
 //
 // Two flip-flops in series: if the button changes close to a clock edge, the
 // first flip-flop can go metastable; the second gives it a full clock period
-// to settle. stable_rst asserts and releases 2 clock edges after the button.
-// Initial value 11: the core is also held in reset right after configuration.
+// to settle. rst_sync asserts and releases 2 clock edges after the button.
+// Initial value 11: the system is also held in reset right after configuration.
 // =============================================================================
 module rst_synchronizer (
     input  logic clk,
