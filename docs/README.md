@@ -174,3 +174,9 @@ Same logic depth, double the time: that is the whole gain. The instruction is st
 | `.\run_sim.ps1 rv32i_soc_tb` | SoC program test; `TEST = 2/3/4` in the testbench |
 | `.\tests\official\run_official.ps1` | All 40 official tests |
 | add `-Waves` | Open GTKWave |
+
+## References
+
+1. S. L. Harris and D. Harris, *Digital Design and Computer Architecture, RISC-V Edition*. Morgan Kaufmann, 2021. ISBN 978-0-12-820064-3. Single-cycle RISC-V microarchitecture: datapath, main decoder and ALU decoder.
+2. D. A. Patterson and J. L. Hennessy, *Computer Organization and Design RISC-V Edition: The Hardware Software Interface*, 2nd ed. Morgan Kaufmann, 2020. ISBN 978-0-12-820331-6. RISC-V processor datapath and control.
+3. RISC-V Software Source, *riscv-tests*, commit 61d7d48. https://github.com/riscv-software-src/riscv-tests. Official rv32ui tests used in `tests/official/` (40/40 pass).
