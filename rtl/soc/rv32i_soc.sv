@@ -22,20 +22,20 @@
 //   data memory         addr[9:2]   256 words, 1 KB, shadow SRAM
 // =============================================================================
 module rv32i_soc #(
-    parameter     IMEM_FILE  = "D:/Documents/Personal Projects-2/Hardware/3_Processors/RISCV32I/program/program3.hex",
+    parameter     IMEM_FILE  = "../../program/program3.hex",
     parameter int DMEM_WORDS = 256
 ) (
     input  logic clk,
     input  logic rst,
 
-    output logic [31:0] dbg_pc,
-    output logic [31:0] dbg_instruction
+    output logic [31:0] pc_current,
+    output logic [31:0] instruction
 );
     
 
     // ---------- core <-> instruction memory ----------
-    logic [31:0] instruction;
-    logic [31:0] pc_current;
+    // logic [31:0] instruction;
+    // logic [31:0] pc_current;
 
     // ---------- core <-> data memory ----------
     logic [31:0] dmem_addr;

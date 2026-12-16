@@ -58,12 +58,6 @@ module rv32i_core (
     input  logic [31:0] dmem_rdata
 );
 
-    // ---------- instruction fields ----------
-    logic [4:0] rs1, rs2, rd;
-    assign rs1 = instruction[19:15];
-    assign rs2 = instruction[24:20];
-    assign rd  = instruction[11:7];
-
     // ---------- control signals ----------
     logic       reg_write;
     logic [2:0] imm_src;
@@ -143,9 +137,9 @@ module rv32i_core (
     regfile u_regfile (
         .clk       (clk),
         .reg_write (reg_write & ~rst),
-        .rs1       (rs1),
-        .rs2       (rs2),
-        .rd        (rd),
+        .rs1       (instruction[19:15]),    // rs1
+        .rs2       (instruction[24:20]),    // rs2
+        .rd        (instruction[11:7]),     // rd
         .wdata     (result),
         .rdata1    (rdata1),
         .rdata2    (rdata2)
