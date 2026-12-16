@@ -3,3 +3,4 @@ wform/
 *.vvp
 *.vcd
 fpga/
+/app/
