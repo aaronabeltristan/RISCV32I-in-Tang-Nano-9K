@@ -21,6 +21,12 @@
 // (the SoC default is relative to the Gowin project folder).
 // rst_n is the active-low button input; the core leaves reset 2 clock edges
 // after rst_n goes high (rst_synchronizer).
+//
+// Fetch check: with the rising-edge fetch the instruction memory reads the
+// core's instruction_addr (next PC) on the same edge that loads the PC, so
+// every cycle the instruction must be the memory word at pc_current. The first
+// mismatch ends the run (it means the fetch is wired wrong, and every later
+// result would be wrong too).
 // =============================================================================
 module rv32i_soc_tb;
     localparam int TEST       = 4;
@@ -79,6 +85,16 @@ module rv32i_soc_tb;
         $display("PC=%h  instr=%h  addr=%h  ram_be=%b  re=%b  m_rdata=%h",
                  pc_current, instruction, dut.dmem_addr, dut.ram_byte_en,
                  dut.dmem_read, dut.dmem_rdata);
+
+    // ---------- fetch check: the instruction must belong to the current PC ----------
+    always @(posedge clk) if (!dut.rst_sync)
+        if (instruction !== dut.u_imem.memory[pc_current[11:2]]) begin
+            errors++;
+            $display("ERROR fetch: PC=%h  instr=%h, memory holds %h",
+                     pc_current, instruction, dut.u_imem.memory[pc_current[11:2]]);
+            $display("FAIL: instruction fetch out of step with the PC (check instruction_addr wiring)");
+            $finish;
+        end
 
     // ---------- helpers ----------
     task automatic check_reg(input int r, input logic [31:0] expected);

@@ -39,7 +39,7 @@
 // so they use no pins; the GPIO, UART and memory outputs keep the logic alive.
 // =============================================================================
 module tang_nano_9k_top #(
-    parameter     IMEM_FILE = "../../program/program4.hex",
+    parameter     IMEM_FILE = "../../program/program5.hex",
     parameter int GPIO_PINS = 7
 ) (
     input  logic        sys_clk,

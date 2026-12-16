@@ -27,12 +27,16 @@
 //   uart_rx      in    1   UART serial in (asynchronous)
 //
 // Memory map (bus_decoder; partial decode, regions alias)
-//   instruction memory  PC[11:2]                       1K words, 4 KB, block RAM
+//   instruction memory  instruction_addr[11:2]         1K words, 4 KB, block RAM
 //   data memory         addr[31] = 0, addr[9:2]        256 words, 1 KB, shadow SRAM
 //   GPIO                addr[31] = 1, addr[9:8] = 00   0x8000_0000
 //   UART                addr[31] = 1, addr[9:8] = 01   0x8000_0100
 //   timer               addr[31] = 1, addr[9:8] = 10   0x8000_0200
 //   unmapped            addr[31] = 1, addr[9:8] = 11   reads 0, writes ignored
+//
+// Instruction fetch: the memory reads on the rising edge with the core's
+// instruction_addr (the next PC, 0 during reset) as its address, so the
+// instruction for the new PC is ready right after the edge.
 //
 // The GPIO tri-state buffers (gpio_tristate) are in the board top, on the
 // pins, so the board decides how many GPIO bits reach real pins.
@@ -64,6 +68,9 @@ module rv32i_soc #(
         .rst_sync (rst_sync)
     );
 
+    // ---------- core instruction port ----------
+    logic [31:0] instruction_addr;      // next PC: instruction memory address
+
     // ---------- core data port (bus master) ----------
     logic [31:0] dmem_addr;
     logic [31:0] dmem_wdata;
@@ -81,7 +88,8 @@ module rv32i_soc #(
         .clk          (clk),
         .rst          (rst_sync),
         .instruction  (instruction),
-        .pc_current   (pc_current),
+        .pc_current   (pc_current),         // debug output
+        .instruction_addr (instruction_addr),
         .dmem_addr    (dmem_addr),
         .dmem_wdata   (dmem_wdata),
         .dmem_byte_en (dmem_byte_en),
@@ -91,7 +99,7 @@ module rv32i_soc #(
 
     instruction_memory #(.MEM_FILE(IMEM_FILE)) u_imem (
         .clk         (clk),
-        .address     (pc_current),
+        .address     (instruction_addr),   // next PC (rising-edge fetch)
         .instruction (instruction)
     );
 
