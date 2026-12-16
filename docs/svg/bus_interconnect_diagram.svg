@@ -12,18 +12,18 @@
 <rect x="260" y="130" width="200" height="70" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="360.0" y="158.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">bus_decoder</text>
 <text x="360.0" y="173.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">addr[31], addr[9:8]</text>
-<text x="360.0" y="184.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">→ one-hot select (memory map)</text>
+<text x="360.0" y="184.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-> one-hot select (memory map)</text>
 <rect x="260" y="250" width="200" height="70" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
-<text x="360.0" y="278.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">bus_gate × 4</text>
+<text x="360.0" y="278.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">bus_gate x 4</text>
 <text x="360.0" y="293.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">byte_en &amp; sel, re &amp; sel</text>
 <text x="360.0" y="304.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">one per slave</text>
 <rect x="260" y="370" width="200" height="70" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="360.0" y="398.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">bus_read_mux</text>
 <text x="360.0" y="413.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">one-hot AND-OR</text>
-<text x="360.0" y="424.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">no select → 0</text>
+<text x="360.0" y="424.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">no select -> 0</text>
 <rect x="700" y="110" width="170" height="60" rx="7" fill="url(#g_mem)" stroke="#6C8EBF" stroke-width="1.5"/>
 <text x="785.0" y="138.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">data_memory</text>
-<text x="785.0" y="153.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">RAM · addr[31] = 0</text>
+<text x="785.0" y="153.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">RAM | addr[31] = 0</text>
 <polyline points="706,170 711,163 716,170" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
 <rect x="700" y="210" width="170" height="60" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="785.0" y="238.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">gpio</text>
@@ -69,4 +69,4 @@
 <circle cx="900" cy="450" r="2.8" fill="#444"/>
 <polyline points="900,150 900,510 360,510 360,442" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <rect x="557.0" y="515.0" width="194.1" height="12" fill="#fff"/>
-<text x="560" y="524" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">&lt;s&gt;_rdata of each slave → bus_read_mux</text></svg>
+<text x="560" y="524" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">&lt;s&gt;_rdata of each slave -> bus_read_mux</text></svg>

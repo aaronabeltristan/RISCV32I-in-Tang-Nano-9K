@@ -1,6 +1,6 @@
 # Verification
 
-**Folders:** `sim/`, `program/`, `tests/official/` · **Status:** ✅ all unit tests, core programs, SoC programs and official tests passing
+**Folders:** `sim/`, `program/`, `tests/official/` | **Status:** Done: all unit tests, core programs, SoC programs and official tests passing
 
 ## Unit testbenches (`sim/`)
 
@@ -56,7 +56,7 @@ Run: `.\tests\official\run_official.ps1`. Details: `tests/official/README.md`.
 
 | Program | Result |
 |---|---|
-| `program5.hex` on the Tang Nano 9K (12 MHz) | ✅ UART prints F(0)–F(47) correctly, LED0 toggles |
+| `program5.hex` on the Tang Nano 9K (12 MHz) | Passed: UART prints F(0)-F(47) correctly, LED0 toggles |
 
 ## Not verified yet
 

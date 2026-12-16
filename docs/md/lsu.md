@@ -1,14 +1,14 @@
 # Load/store unit
 
-**Folder:** `rtl/lsu/` · **Status:** ✅ complete for aligned accesses
+**Folder:** `rtl/lsu/` | **Status:** Done for aligned accesses
 
 ![lsu](../svg/lsu_diagram.svg)
 
 | Module | Role |
 |---|---|
 | `lsu` | Wrapper; the only boundary between the core and data memory |
-| `store_unit` | SB/SH/SW → lane-placed write data and byte enables |
-| `load_unit` | LB/LH/LW/LBU/LHU → selected bytes, sign- or zero-extended |
+| `store_unit` | SB/SH/SW -> lane-placed write data and byte enables |
+| `load_unit` | LB/LH/LW/LBU/LHU -> selected bytes, sign- or zero-extended |
 
 ## lsu
 
@@ -30,7 +30,7 @@ The byte offset `addr[1:0]` is used only inside the LSU; the memory uses the wor
 
 | mem_write | funct3 | wdata | byte_en |
 |---|---|---|---|
-| 0 | — | store_data | 0000 |
+| 0 | - | store_data | 0000 |
 | 1 | 000 SB | `{4{store_data[7:0]}}` | `0001 << addr_lo` |
 | 1 | 001 SH | `{2{store_data[15:0]}}` | addr_lo[1] ? 1100 : 0011 |
 | 1 | 010 SW | store_data | 1111 |
@@ -44,10 +44,10 @@ The data is copied into every lane it could go to, and `byte_en` picks the lanes
 |---|---|---|---|
 | 000 | LB | byte `addr_lo` | sign |
 | 001 | LH | addr_lo[1] ? [31:16] : [15:0] | sign |
-| 010 | LW | [31:0] | — |
+| 010 | LW | [31:0] | - |
 | 100 | LBU | byte `addr_lo` | zero |
 | 101 | LHU | addr_lo[1] ? [31:16] : [15:0] | zero |
-| other | — | — | `'x` |
+| other | - | - | `'x` |
 
 Example: byte 0xFD gives 0xFFFFFFFD with LB and 0x000000FD with LBU.
 

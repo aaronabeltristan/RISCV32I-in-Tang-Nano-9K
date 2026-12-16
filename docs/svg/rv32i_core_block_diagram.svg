@@ -102,7 +102,7 @@
 <text x="205.0" y="483.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">[verified]</text>
 <text x="370.0" y="426.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">Instruction</text>
 <text x="370.0" y="440.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">Memory</text>
-<text x="370.0" y="455.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">1K × 32 block RAM</text>
+<text x="370.0" y="455.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">1K x 32 block RAM</text>
 <text x="370.0" y="466.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">read on rising edge</text>
 <text x="370.0" y="477.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">addr = next PC[11:2]</text>
 <text x="370.0" y="488.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">[verified]</text>
@@ -113,7 +113,7 @@
 <text x="577.0" y="548.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="start">wdata</text>
 <text x="723.0" y="413.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="end">rdata1</text>
 <text x="723.0" y="503.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="end">rdata2</text>
-<text x="650.0" y="462.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">32 × 32</text>
+<text x="650.0" y="462.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">32 x 32</text>
 <text x="650.0" y="474.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">x0 reads 0</text>
 <text x="650.0" y="486.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">write: rising edge</text>
 <text x="650.0" y="530.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">[verified]</text>
@@ -160,16 +160,16 @@
 <text x="460.0" y="882.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">jalr_mask</text>
 <text x="580.0" y="162.5" font-family="Helvetica" font-size="12" fill="#7A2E2B" text-anchor="middle" font-weight="bold">controller</text>
 <text x="580.0" y="177.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">main decoder</text>
-<text x="580.0" y="188.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">opcode → control signals</text>
+<text x="580.0" y="188.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">opcode -> control signals</text>
 <text x="580.0" y="199.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">all RV32I opcodes</text>
 <text x="845.0" y="162.5" font-family="Helvetica" font-size="12" fill="#7A2E2B" text-anchor="middle" font-weight="bold">branch logic</text>
 <text x="845.0" y="177.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">zero + funct3</text>
 <text x="845.0" y="188.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">+ branch, jump</text>
-<text x="845.0" y="199.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">→ pc_src</text>
+<text x="845.0" y="199.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">-> pc_src</text>
 <text x="1075.0" y="162.5" font-family="Helvetica" font-size="12" fill="#7A2E2B" text-anchor="middle" font-weight="bold">alu_decoder</text>
 <text x="1075.0" y="177.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">alu_kind + funct3</text>
 <text x="1075.0" y="188.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">+ instr[30] + opcode[5]</text>
-<text x="1075.0" y="199.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">→ alu_op</text>
+<text x="1075.0" y="199.5" font-family="Helvetica" font-size="9" fill="#7A2E2B" text-anchor="middle">-> alu_op</text>
 <text x="110.0" y="133.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">clk  12 MHz (from rPLL)</text>
 <text x="110.0" y="173.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rst  (rst_synchronizer)</text>
 <rect x="248.0" y="458.0" width="14.0" height="10" fill="#fff"/>
@@ -234,10 +234,10 @@
 <rect x="855.5" y="100.0" width="44.0" height="10" fill="#fff"/>
 <text x="877.5" y="108.0" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="middle">alu_kind</text>
 <text x="40.0" y="46.0" font-family="Helvetica" font-size="22" fill="#000000" text-anchor="start" font-weight="bold">RV32I Single-Cycle Core</text>
-<text x="42.0" y="68.0" font-family="Helvetica" font-size="12" fill="#444444" text-anchor="start">Datapath and control  ·  32-bit, Harvard, hardwired control  ·  every instruction 1 cycle  ·  RV32I except ECALL/EBREAK  ·  riscv-tests 40/40</text>
+<text x="42.0" y="68.0" font-family="Helvetica" font-size="12" fill="#444444" text-anchor="start">Datapath and control  |  32-bit, Harvard, hardwired control  |  every instruction 1 cycle  |  RV32I except ECALL/EBREAK  |  riscv-tests 40/40</text>
 <text x="486.0" y="268.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">opcode, funct3, funct7</text>
 <text x="40.0" y="207.0" font-family="Helvetica" font-size="9" fill="#555555" text-anchor="start">clk and rst go to every</text>
-<text x="40.0" y="219.0" font-family="Helvetica" font-size="9" fill="#555555" text-anchor="start">block marked ▷</text>
+<text x="40.0" y="219.0" font-family="Helvetica" font-size="9" fill="#555555" text-anchor="start">block marked ></text>
 <text x="40.0" y="241.0" font-family="Helvetica" font-size="9" fill="#555555" text-anchor="start">re = dmem_read (mem_read &amp; ~rst):</text>
 <text x="40.0" y="253.0" font-family="Helvetica" font-size="9" fill="#555555" text-anchor="start">read strobe to the bus, 1 during loads</text>
 <text x="446.0" y="116.0" font-family="Helvetica" font-size="11" fill="#7A2E2B" text-anchor="start" font-weight="bold">CONTROL UNIT  (combinational)</text>
@@ -246,11 +246,11 @@
 <text x="1080.0" y="848.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">R-type:   A = rs1, B = rs2, result = ALU</text>
 <text x="1080.0" y="861.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">I-type:   A = rs1, B = imm, result = ALU</text>
 <text x="1080.0" y="874.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Load:     ALU = rs1 + imm, result = load data</text>
-<text x="1080.0" y="887.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Store:    ALU = rs1 + imm, rs2 → LSU → memory</text>
-<text x="1080.0" y="900.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Branch:   ALU sub / slt / sltu, zero → branch logic,</text>
-<text x="1080.0" y="913.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">             PC ← PC + imm if taken</text>
-<text x="1080.0" y="926.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">JAL:      PC ← PC + imm,  rd ← PC + 4</text>
-<text x="1080.0" y="939.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">JALR:     PC ← (rs1 + imm) &amp; ~1,  rd ← PC + 4</text>
+<text x="1080.0" y="887.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Store:    ALU = rs1 + imm, rs2 -> LSU -> memory</text>
+<text x="1080.0" y="900.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Branch:   ALU sub / slt / sltu, zero -> branch logic,</text>
+<text x="1080.0" y="913.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">             PC <- PC + imm if taken</text>
+<text x="1080.0" y="926.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">JAL:      PC <- PC + imm,  rd <- PC + 4</text>
+<text x="1080.0" y="939.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">JALR:     PC <- (rs1 + imm) &amp; ~1,  rd <- PC + 4</text>
 <text x="1080.0" y="952.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">LUI / AUIPC:  A = 0 / PC,  B = imm (U)</text>
 <text x="1080.0" y="965.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">A mux (mux3): a_sel 00 = 0, 01 = rdata1, 10 = PC</text>
 <text x="1080.0" y="978.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">B mux (mux2): alu_src 0 = rdata2, 1 = imm</text>

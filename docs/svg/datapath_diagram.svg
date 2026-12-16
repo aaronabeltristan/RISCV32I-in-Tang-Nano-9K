@@ -11,10 +11,10 @@
 <text x="36" y="44" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">Datapath</text>
 <text x="38" y="62" font-family="Helvetica" font-size="11" fill="#444" text-anchor="start">PC, adders, JALR mask, muxes, immediate generator, register file, ALU. Red labels are control signals from control_unit.</text>
 <rect x="30" y="100" width="180" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
-<text x="120.0" y="115.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">instruction ← instruction memory</text>
+<text x="120.0" y="115.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">instruction <- instruction memory</text>
 <text x="36" y="136" font-family="Helvetica" font-size="8" fill="#666" text-anchor="start">(opcode, funct3, funct7 also go to control_unit)</text>
 <rect x="160" y="150" width="230" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
-<text x="275.0" y="165.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">instruction_addr → imem  (rst ? 0 : next PC)</text>
+<text x="275.0" y="165.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">instruction_addr -> imem  (rst ? 0 : next PC)</text>
 <polygon points="60,260 110,278.0 110,362.0 60,380" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="64" y="293.0" font-family="Helvetica" font-size="8" fill="#000" text-anchor="start">00 PC+4</text>
 <text x="64" y="323.0" font-family="Helvetica" font-size="8" fill="#000" text-anchor="start">01 target</text>
@@ -47,7 +47,7 @@
 <text x="360" y="479" font-family="Helvetica" font-size="8" fill="#333333" text-anchor="start">[31:7]</text>
 <rect x="430" y="265" width="170" height="140" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
 <text x="515.0" y="317.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">Register File</text>
-<text x="515.0" y="332.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">32 × 32, x0 reads 0</text>
+<text x="515.0" y="332.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">32 x 32, x0 reads 0</text>
 <text x="515.0" y="343.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">read: asynchronous</text>
 <text x="515.0" y="354.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">write: rising edge</text>
 <text x="515.0" y="365.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(2 BSRAM)</text>
@@ -85,7 +85,7 @@
 <circle cx="615" cy="370" r="2.8" fill="#444"/>
 <polyline points="615,370 615,432" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <rect x="569.0" y="432.0" width="92.0" height="16" rx="8" fill="#fff" stroke="#82B366" stroke-width="1.2"/>
-<text x="615.0" y="443.5" font-family="Helvetica" font-size="8" fill="#82B366" text-anchor="middle">store data → LSU</text>
+<text x="615.0" y="443.5" font-family="Helvetica" font-size="8" fill="#82B366" text-anchor="middle">store data -> LSU</text>
 <polyline points="600,485 655,485 655,453.3333333333333 670,453.3333333333333" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <circle cx="620" cy="485" r="2.8" fill="#444"/>
 <circle cx="245" cy="320" r="2.8" fill="#444"/>
@@ -109,7 +109,7 @@
 <text x="815.0" y="493.5" font-family="Helvetica" font-size="8" fill="#B85450" text-anchor="middle">alu_op</text>
 <polyline points="815,482 815,462" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <polyline points="815,260 815,233" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<text x="815.0" y="228.5" font-family="Helvetica" font-size="8" fill="#B85450" text-anchor="middle">zero → branch_logic</text>
+<text x="815.0" y="228.5" font-family="Helvetica" font-size="8" fill="#B85450" text-anchor="middle">zero -> branch_logic</text>
 <polygon points="1015,280 1065,298.0 1065,382.0 1015,400" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
 <text x="1019" y="313.0" font-family="Helvetica" font-size="8" fill="#000" text-anchor="start">00 ALU</text>
 <text x="1019" y="343.0" font-family="Helvetica" font-size="8" fill="#000" text-anchor="start">01 load</text>
@@ -123,9 +123,9 @@
 <text x="904" y="305.0" font-family="Helvetica" font-size="8" fill="#333333" text-anchor="start">ALU result</text>
 <polyline points="900,310.0 900,248" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <rect x="869.0" y="232.0" width="62.0" height="16" rx="8" fill="#fff" stroke="#D6B656" stroke-width="1.2"/>
-<text x="900.0" y="243.5" font-family="Helvetica" font-size="8" fill="#D6B656" text-anchor="middle">addr → LSU</text>
+<text x="900.0" y="243.5" font-family="Helvetica" font-size="8" fill="#D6B656" text-anchor="middle">addr -> LSU</text>
 <rect x="911.5" y="332.0" width="87.0" height="16" rx="8" fill="#fff" stroke="#6C8EBF" stroke-width="1.2"/>
-<text x="955.0" y="343.5" font-family="Helvetica" font-size="8" fill="#6C8EBF" text-anchor="middle">load data ← LSU</text>
+<text x="955.0" y="343.5" font-family="Helvetica" font-size="8" fill="#6C8EBF" text-anchor="middle">load data <- LSU</text>
 <polyline points="999,340.0 1013,340.0" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <polyline points="1065,340.0 1110,340.0 1110,185 580,185 580,263" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <rect x="1015.9" y="171.0" width="91.1" height="11" fill="#fff"/>

@@ -1,15 +1,15 @@
 # Control unit
 
-**Folder:** `rtl/control_unit/` · **Status:** ✅ complete for RV32I
+**Folder:** `rtl/control_unit/` | **Status:** Done for RV32I
 
 ![control_unit](../svg/control_unit_diagram.svg)
 
 | Module | Type | Role |
 |---|---|---|
 | `control_unit` | wrapper | Groups the three decoders; the core sees one block |
-| `controller` | combinational | Opcode → datapath controls |
-| `alu_decoder` | combinational | `alu_kind` + funct fields → `alu_op` |
-| `branch_logic` | combinational | `branch`/`jal`/`jalr` + `zero` + funct3 → `pc_src` |
+| `controller` | combinational | Opcode -> datapath controls |
+| `alu_decoder` | combinational | `alu_kind` + funct fields -> `alu_op` |
+| `branch_logic` | combinational | `branch`/`jal`/`jalr` + `zero` + funct3 -> `pc_src` |
 
 ## control_unit
 
@@ -35,12 +35,12 @@ Decodes the opcode only.
 
 | Opcode | Value | reg_write | imm_src | alu_src | a_sel | alu_kind | mem_write | mem_read | result_src | branch | jal | jalr |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|
-| R | 0110011 | 1 | — | rdata2 | rdata1 | funct | 0 | 0 | ALU | 0 | 0 | 0 |
+| R | 0110011 | 1 | - | rdata2 | rdata1 | funct | 0 | 0 | ALU | 0 | 0 | 0 |
 | I-ALU | 0010011 | 1 | I | imm | rdata1 | funct | 0 | 0 | ALU | 0 | 0 | 0 |
 | LOAD | 0000011 | 1 | I | imm | rdata1 | ADD | 0 | **1** | load | 0 | 0 | 0 |
-| STORE | 0100011 | 0 | S | imm | rdata1 | ADD | 1 | 0 | — | 0 | 0 | 0 |
-| BRANCH | 1100011 | 0 | B | rdata2 | rdata1 | branch | 0 | 0 | — | 1 | 0 | 0 |
-| JAL | 1101111 | 1 | J | — | — | — | 0 | 0 | PC + 4 | 0 | 1 | 0 |
+| STORE | 0100011 | 0 | S | imm | rdata1 | ADD | 1 | 0 | - | 0 | 0 | 0 |
+| BRANCH | 1100011 | 0 | B | rdata2 | rdata1 | branch | 0 | 0 | - | 1 | 0 | 0 |
+| JAL | 1101111 | 1 | J | - | - | - | 0 | 0 | PC + 4 | 0 | 1 | 0 |
 | JALR | 1100111 | 1 | I | imm | rdata1 | ADD | 0 | 0 | PC + 4 | 0 | 0 | 1 |
 | LUI | 0110111 | 1 | U | imm | zero | ADD | 0 | 0 | ALU | 0 | 0 | 0 |
 | AUIPC | 0010111 | 1 | U | imm | PC | ADD | 0 | 0 | ALU | 0 | 0 | 0 |
@@ -55,7 +55,7 @@ Decodes the opcode only.
 
 | alu_kind | Condition | alu_op | Instructions |
 |---|---|---|---|
-| 00 ADD | — | ADD | Loads, stores, JALR, LUI, AUIPC |
+| 00 ADD | - | ADD | Loads, stores, JALR, LUI, AUIPC |
 | 01 branch | funct3[2:1] = 00 | SUB | BEQ, BNE |
 | 01 branch | funct3[2:1] = 10 | SLT | BLT, BGE |
 | 01 branch | funct3[2:1] = 11 | SLTU | BLTU, BGEU |

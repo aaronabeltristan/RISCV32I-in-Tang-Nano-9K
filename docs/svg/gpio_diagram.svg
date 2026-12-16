@@ -24,7 +24,7 @@
 <rect x="30" y="289" width="150" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
 <text x="105.0" y="304.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">wdata [31:0]</text>
 <rect x="30" y="379" width="150" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
-<text x="105.0" y="394.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rdata [31:0] → bus</text>
+<text x="105.0" y="394.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rdata [31:0] -> bus</text>
 <rect x="950" y="141" width="130" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
 <text x="1015.0" y="156.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">gpio_out [31:0]</text>
 <rect x="950" y="231" width="130" height="22" rx="3" fill="url(#g_pin)" stroke="#333333" stroke-width="1.5"/>
@@ -79,9 +79,9 @@
 <polyline points="948,376 882,376" fill="none" stroke="#333333" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <polyline points="765,376 692,376.0" fill="none" stroke="#82B366" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <rect x="792.0" y="137.0" width="56.4" height="12" fill="#fff"/>
-<text x="795" y="146" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">OUT → pins</text>
+<text x="795" y="146" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">OUT -> pins</text>
 <rect x="792.0" y="227.0" width="106.8" height="12" fill="#fff"/>
-<text x="795" y="236" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">DIR → output enables</text>
+<text x="795" y="236" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">DIR -> output enables</text>
 <polyline points="640,390.0 182,390.0" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <polyline points="310,235 310,480 665,480 665,457" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
 <rect x="313.0" y="465.0" width="41.3" height="12" fill="#fff"/>

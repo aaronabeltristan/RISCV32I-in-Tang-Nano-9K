@@ -1,6 +1,6 @@
 # Datapath
 
-**Folder:** `rtl/datapath/` · **Status:** ✅ complete
+**Folder:** `rtl/datapath/` | **Status:** Done
 
 ![datapath](../svg/datapath_diagram.svg)
 
@@ -12,7 +12,7 @@
 | `mux2` | combinational | 2-input mux, `WIDTH` parameter |
 | `mux3` | combinational | 3-input mux, `WIDTH` parameter |
 | `imm_generator` | combinational | 32-bit immediate |
-| `regfile` | 32 × 32 RAM | x0–x31 |
+| `regfile` | 32 x 32 RAM | x0-x31 |
 | `alu` | combinational | Arithmetic, logic, shifts, compares |
 
 ## program_counter
@@ -23,7 +23,7 @@
 | `pc_next` | in | 32 | From the PC mux |
 | `pc_curr` | out | 32 | Current PC |
 
-Rising edge: `rst` → 0 (reset vector), else `pc_next`. No alignment check.
+Rising edge: `rst` -> 0 (reset vector), else `pc_next`. No alignment check.
 
 ## pc_adder
 
@@ -46,10 +46,10 @@ Instances in the core: `u_pc_mux`, `u_src_a_mux`, `u_result_mux` (mux3), `u_src_
 
 | imm_src | Format | Immediate | Range | Used by |
 |---|---|---|---|---|
-| 000 | I | `{{20{i[31]}}, i[31:20]}` | −2048 … 2047 | ALU immediates, loads, JALR |
-| 001 | S | `{{20{i[31]}}, i[31:25], i[11:7]}` | −2048 … 2047 | Stores |
-| 010 | B | `{{20{i[31]}}, i[7], i[30:25], i[11:8], 0}` | −4096 … 4094 | Branches |
-| 011 | J | `{{12{i[31]}}, i[19:12], i[20], i[30:21], 0}` | ±1 MiB | JAL |
+| 000 | I | `{{20{i[31]}}, i[31:20]}` | -2048 ... 2047 | ALU immediates, loads, JALR |
+| 001 | S | `{{20{i[31]}}, i[31:25], i[11:7]}` | -2048 ... 2047 | Stores |
+| 010 | B | `{{20{i[31]}}, i[7], i[30:25], i[11:8], 0}` | -4096 ... 4094 | Branches |
+| 011 | J | `{{12{i[31]}}, i[19:12], i[20], i[30:21], 0}` | +/-1 MiB | JAL |
 | 100 | U | `{i[31:12], 12'd0}` | upper 20 bits | LUI, AUIPC |
 
 The sign bit is always `instr[31]`; B and J targets are even, so bit 0 is implied.
@@ -64,7 +64,7 @@ The sign bit is always `instr[31]`; B and J targets are even, so bit 0 is implie
 | `wdata` | in | 32 | Write data |
 | `rdata1`, `rdata2` | out | 32 | Asynchronous reads |
 
-- Write on the rising edge when `reg_write = 1` and `rd ≠ 0`.
+- Write on the rising edge when `reg_write = 1` and `rd != 0`.
 - Reads return 0 for x0.
 - Synthesis: two copies, one per read port, in **2 BSRAM**. The read addresses come from the instruction register, so Gowin moves that register into the block RAM's address register; the behaviour stays the same as an asynchronous read. No reset loop.
 
@@ -73,7 +73,7 @@ The sign bit is always `instr[31]`; B and J targets are even, so bit 0 is implie
 | alu_op | Operation | Instructions |
 |---|---|---|
 | 0000 | A + B | ADD, ADDI, loads, stores, JALR, LUI, AUIPC |
-| 0001 | A − B | SUB, BEQ, BNE |
+| 0001 | A - B | SUB, BEQ, BNE |
 | 0010 | A & B | AND, ANDI |
 | 0011 | A \| B | OR, ORI |
 | 0100 | A ^ B | XOR, XORI |

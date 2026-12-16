@@ -1,6 +1,6 @@
 # Board: Sipeed Tang Nano 9K
 
-**Folders:** `rtl/board/`, `constraints/` · **Module:** `tang_nano_9k_top` · **Status:** ✅ place & route meets 12 MHz; runs on the board
+**Folders:** `rtl/board/`, `constraints/` | **Module:** `tang_nano_9k_top` | **Status:** Done: place & route meets 12 MHz; runs on the board
 
 ![tang_nano_9k_top](../svg/board_diagram.svg)
 
@@ -18,7 +18,7 @@ The only module connected to pins.
 
 | Instance | Role |
 |---|---|
-| `u_pll` (Gowin `rPLL`) | 27 MHz → 12 MHz system clock |
+| `u_pll` (Gowin `rPLL`) | 27 MHz -> 12 MHz system clock |
 | `u_gpio_pads` (`gpio_tristate`) | Tri-state buffers for the GPIO pins that exist on the board |
 | `u_soc` (`rv32i_soc`) | The system; `rst_n` = button AND PLL lock |
 
@@ -38,14 +38,14 @@ The only module connected to pins.
 ## PLL
 
 ```
-CLKOUT = 27 MHz × (FBDIV_SEL + 1) / (IDIV_SEL + 1) = 27 × 4 / 9 = 12 MHz
+CLKOUT = 27 MHz x (FBDIV_SEL + 1) / (IDIV_SEL + 1) = 27 x 4 / 9 = 12 MHz
 ```
 
 | Setting | Value | Device limit |
 |---|---|---|
-| IDIV_SEL | 8 (÷9) | PFD = 3 MHz (range 3–400 MHz: at the minimum) |
-| FBDIV_SEL | 3 (×4) | — |
-| ODIV_SEL | 48 | VCO = 576 MHz (range 400–1200 MHz) |
+| IDIV_SEL | 8 (/9) | PFD = 3 MHz (range 3-400 MHz: at the minimum) |
+| FBDIV_SEL | 3 (x4) | - |
+| ODIV_SEL | 48 | VCO = 576 MHz (range 400-1200 MHz) |
 
 Gowin's timing analysis recognises the PLL and derives the 12 MHz clock automatically (`u_pll/CLKOUT`). The PLL's other outputs (CLKOUTP 12 MHz, CLKOUTD 6 MHz, CLKOUTD3 4 MHz) are unused.
 
@@ -55,7 +55,7 @@ Gowin's timing analysis recognises the PLL and derives the 12 MHz clock automati
 
 | Port | Pin | Board part | I/O standard | Polarity |
 |---|---|---|---|---|
-| `sys_clk` | 52 | 27 MHz crystal | LVCMOS33 | — |
+| `sys_clk` | 52 | 27 MHz crystal | LVCMOS33 | - |
 | `rst_n` | 4 | Reset button | LVCMOS18, pull-up | Active low |
 | `uart_tx` | 17 | USB serial (BL702) | LVCMOS33 | Idle high |
 | `uart_rx` | 18 | USB serial (BL702) | LVCMOS33 | Idle high |
@@ -64,7 +64,7 @@ Gowin's timing analysis recognises the PLL and derives the 12 MHz clock automati
 
 The LEDs and buttons are on a 1.8 V bank. After reset, GPIO DIR = 0 releases the LED pins and the pull-ups keep the LEDs off.
 
-**Pin 4** is also the JTAG select pin. If place & route reports a dual-purpose-pin error (PR2017), enable it as regular I/O in Project → Configuration → Dual-Purpose Pin.
+**Pin 4** is also the JTAG select pin. If place & route reports a dual-purpose-pin error (PR2017), enable it as regular I/O in Project -> Configuration -> Dual-Purpose Pin.
 
 **Adding GPIO pins:** raise `GPIO_PINS` in the board top and add `gpio_pad[n]` lines to the `.cst`. The SoC and the GPIO module need no change.
 
@@ -82,7 +82,7 @@ Only the 27 MHz input is declared; the PLL output clocks are derived from it.
 | Critical path | ~57.5 ns used of 83.3 ns available (full period) |
 | Earlier falling-edge fetch | 8.74 MHz after place & route: failed 12 MHz (half-period path ~57 ns of 41.7 ns) |
 
-If routing seems to hang at Routing Phase 2, turn off Project → Configuration → Place & Route → Route → **Run Timing Driven**; the timing report still checks the result.
+If routing seems to hang at Routing Phase 2, turn off Project -> Configuration -> Place & Route -> Route -> **Run Timing Driven**; the timing report still checks the result.
 
 ## Programming
 

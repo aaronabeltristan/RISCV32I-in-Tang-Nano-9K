@@ -1,6 +1,6 @@
 # Bus
 
-**Folder:** `rtl/bus/` · **Module:** `bus_interconnect` · **Status:** ✅ verified (40,080 checks)
+**Folder:** `rtl/bus/` | **Module:** `bus_interconnect` | **Status:** Done: verified (40,080 checks)
 
 Connects the core's data port (the only bus master) to the four slaves: data memory (RAM), GPIO, UART and timer. A simple zero-wait bus: every access completes in the same clock, because the single-cycle core cannot stall. There is no handshake.
 
@@ -8,9 +8,9 @@ Connects the core's data port (the only bus master) to the four slaves: data mem
 
 | Module | Instances | Role |
 |---|---|---|
-| `bus_decoder` | 1 | The memory map: address → one-hot select per slave |
+| `bus_decoder` | 1 | The memory map: address -> one-hot select per slave |
 | `bus_gate` | 4 (one per slave) | Byte enables and read strobe reach only the selected slave |
-| `bus_read_mux` | 1 | Read data of the selected slave → core; 0 if none |
+| `bus_read_mux` | 1 | Read data of the selected slave -> core; 0 if none |
 
 `addr` and `wdata` need no gating: `rv32i_soc` wires them from the core to every slave directly. A slave ignores them unless its gated `byte_en` or `re` is active.
 

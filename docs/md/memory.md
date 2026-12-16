@@ -1,13 +1,13 @@
 # Memories
 
-**Folder:** `rtl/memory/` · **Status:** ✅ implemented
+**Folder:** `rtl/memory/` | **Status:** Done: implemented
 
 ![memories](../svg/memory_diagram.svg)
 
 | Module | Size | Read | Write | Maps to |
 |---|---|---|---|---|
-| `instruction_memory` | 1024 × 32 (4 KB) | Synchronous, **rising** edge, address = next PC | None | Block RAM; Gowin builds a LUT ROM instead for small programs (program5: 372 LUT + 31 FF) |
-| `data_memory` | 256 × 32 (1 KB) | Asynchronous | Rising edge, per byte lane | Shadow SRAM (128 RAM16); the RAM slave of the bus |
+| `instruction_memory` | 1024 x 32 (4 KB) | Synchronous, **rising** edge, address = next PC | None | Block RAM; Gowin builds a LUT ROM instead for small programs (program5: 372 LUT + 31 FF) |
+| `data_memory` | 256 x 32 (1 KB) | Asynchronous | Rising edge, per byte lane | Shadow SRAM (128 RAM16); the RAM slave of the bus |
 
 ## instruction_memory
 
@@ -32,7 +32,7 @@
 |---|---|
 | Parameter | `WORDS` (default 256); `AW = $clog2(WORDS)` |
 | Ports | `clk`, `addr [31:0]`, `wdata [31:0]`, `byte_en [3:0]`, `rdata [31:0]` |
-| Storage | `lane0` … `lane3`, each `WORDS × 8`; lane n = bits [8n+7:8n] |
+| Storage | `lane0` ... `lane3`, each `WORDS x 8`; lane n = bits [8n+7:8n] |
 | Address decode | `addr[AW+1:2]` = `addr[9:2]` |
 | Write | Rising edge; lane n when `byte_en[n] = 1` |
 | Read | Asynchronous: `{lane3, lane2, lane1, lane0}[index]` |

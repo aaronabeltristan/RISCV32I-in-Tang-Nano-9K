@@ -1,6 +1,6 @@
 # SoC
 
-**Folder:** `rtl/soc/` · **Module:** `rv32i_soc` · **Status:** ✅ core, memories, bus and peripherals connected
+**Folder:** `rtl/soc/` | **Module:** `rv32i_soc` | **Status:** Done: core, memories, bus and peripherals connected
 
 ![RV32I SoC](../svg/rv32i_soc_diagram.svg)
 
@@ -8,7 +8,7 @@
 
 | Instance | Module | Role |
 |---|---|---|
-| `u_rst_sync` | `rst_synchronizer` | Asynchronous active-low button → synchronous active-high `rst` |
+| `u_rst_sync` | `rst_synchronizer` | Asynchronous active-low button -> synchronous active-high `rst` |
 | `u_core` | `rv32i_core` | The CPU; bus master |
 | `u_imem` | `instruction_memory` | 4 KB program memory (block RAM) |
 | `u_bus` | `bus_interconnect` | Decode, gating, read mux ([bus.md](bus.md)) |
@@ -67,23 +67,23 @@ From Gowin's hierarchy view after synthesis:
 
 | Block | FF | LUT | ALU | BSRAM | SSRAM (RAM16) |
 |---|---|---|---|---|---|
-| rv32i_core | 32 | 1,288 | 64 | **2** (register file) | — |
-| instruction_memory | 31 | 372 | — | — | — |
-| data_memory | — | 256 | — | — | 128 |
-| bus_interconnect | — | merged into its neighbours | — | — | — |
-| gpio | 78 | 18 | — | — | — |
-| uart | 75 | 122 | — | — | — |
-| timer | 130 | 95 | 94 | — | — |
-| rst_synchronizer | 2 | 1 | — | — | — |
-| gpio_tristate (board top) | — | 7 | — | — | — |
+| rv32i_core | 32 | 1,288 | 64 | **2** (register file) | - |
+| instruction_memory | 31 | 372 | - | - | - |
+| data_memory | - | 256 | - | - | 128 |
+| bus_interconnect | - | merged into its neighbours | - | - | - |
+| gpio | 78 | 18 | - | - | - |
+| uart | 75 | 122 | - | - | - |
+| timer | 130 | 95 | 94 | - | - |
+| rst_synchronizer | 2 | 1 | - | - | - |
+| gpio_tristate (board top) | - | 7 | - | - | - |
 | **Total** | **348** | **2,159** | **158** | **2** | **128** |
 
 Inside the core: ALU 316 LUT + 32 ALU cells, the PC mux about 450 LUT, the result mux 288 LUT, the B mux 66, the A mux 41, the immediate generator 37, the PC register 32 FF, the two adders 32 ALU cells.
 
 **How Gowin mapped the memories (program-dependent):**
-- **Instruction memory → LUT ROM**, not block RAM. Program5 has 97 words, so Gowin builds the ROM from LUTs (372) plus a 31-bit output register. A larger program would move it back into block RAM.
-- **Register file → 2 BSRAM** (one copy per read port). The register file reads asynchronously in the RTL, but its read addresses (`instruction[19:15]`, `[24:20]`) come straight from the instruction register. Gowin moves that register into the block RAM's address register, which gives the same behaviour as an asynchronous read. This only works because the address comes from a register.
-- **Data memory → shadow SRAM** (128 RAM16, asynchronous). Its address is the ALU result, computed inside the cycle, so the same trick is impossible; block RAM would need an extra cycle per load.
+- **Instruction memory -> LUT ROM**, not block RAM. Program5 has 97 words, so Gowin builds the ROM from LUTs (372) plus a 31-bit output register. A larger program would move it back into block RAM.
+- **Register file -> 2 BSRAM** (one copy per read port). The register file reads asynchronously in the RTL, but its read addresses (`instruction[19:15]`, `[24:20]`) come straight from the instruction register. Gowin moves that register into the block RAM's address register, which gives the same behaviour as an asynchronous read. This only works because the address comes from a register.
+- **Data memory -> shadow SRAM** (128 RAM16, asynchronous). Its address is the ALU result, computed inside the cycle, so the same trick is impossible; block RAM would need an extra cycle per load.
 - GPIO uses 78 FF instead of 128: with program5 Gowin removes register bits it can prove stay constant. Another program can change this.
 
 Synthesis merges small modules (controller, branch_logic, load_unit, the bus decoder, gates and read mux) into their parents, so they appear inside other blocks' numbers. Total with the board top: 3,085 logic (36%). Fmax after place & route: 17.40 MHz at 12 MHz (rising-edge fetch; the falling-edge version reached only 8.74 MHz).

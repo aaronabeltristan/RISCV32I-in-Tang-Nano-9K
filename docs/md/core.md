@@ -1,6 +1,6 @@
 # Core
 
-**Folder:** `rtl/core/` · **Module:** `rv32i_core` · **Status:** ✅ complete
+**Folder:** `rtl/core/` | **Module:** `rv32i_core` | **Status:** Done
 
 ![rv32i_core](../svg/rv32i_core_block_diagram.svg)
 
@@ -49,13 +49,13 @@ The processor itself: control unit and datapath, but no memories. The instructio
 | R-type | rdata1 | rdata2 | funct3/funct7 | ALU | PC + 4 |
 | I-type ALU | rdata1 | imm (I) | funct3/funct7 | ALU | PC + 4 |
 | Load | rdata1 | imm (I) | ADD | load data | PC + 4 |
-| Store | rdata1 | imm (S) | ADD | — | PC + 4 |
-| Branch | rdata1 | rdata2 | SUB / SLT / SLTU | — | taken ? PC + imm (B) : PC + 4 |
-| JAL | — | — | — | PC + 4 | PC + imm (J) |
+| Store | rdata1 | imm (S) | ADD | - | PC + 4 |
+| Branch | rdata1 | rdata2 | SUB / SLT / SLTU | - | taken ? PC + imm (B) : PC + 4 |
+| JAL | - | - | - | PC + 4 | PC + imm (J) |
 | JALR | rdata1 | imm (I) | ADD | PC + 4 | (rs1 + imm) & ~1 |
 | LUI | 0 | imm (U) | ADD | ALU | PC + 4 |
 | AUIPC | PC | imm (U) | ADD | ALU | PC + 4 |
-| FENCE, ECALL, EBREAK | — | — | — | — | PC + 4 (no effect) |
+| FENCE, ECALL, EBREAK | - | - | - | - | PC + 4 (no effect) |
 
 ## Design notes
 
@@ -64,4 +64,4 @@ The processor itself: control unit and datapath, but no memories. The instructio
 - **Why a read strobe:** `dmem_addr` is the ALU result in every cycle, so a peripheral cannot tell a load from an instruction whose result happens to equal its address. `dmem_read` marks real loads; the UART uses it to clear RX_VALID only on a real read of DATA.
 - **No combinational loop:** `alu_op` depends only on the instruction; `pc_src` depends on the ALU's `zero` flag afterwards.
 - **Rising-edge fetch:** the instruction memory reads the next PC on the edge that loads the PC, so the instruction is ready right after the edge and every path has the full period. The reset mux makes word 0 ready when reset ends. (The first version fetched on the falling edge and failed 12 MHz after place & route; see [README](../../README.md#design-history-instruction-fetch).)
-- **Critical paths:** a load (instruction → register file → ALU → data bus → result mux → register file) and a taken branch (instruction → register file → ALU compare → branch logic → PC mux → instruction memory address).
+- **Critical paths:** a load (instruction -> register file -> ALU -> data bus -> result mux -> register file) and a taken branch (instruction -> register file -> ALU compare -> branch logic -> PC mux -> instruction memory address).
