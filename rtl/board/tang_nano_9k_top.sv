@@ -1,0 +1,108 @@
+`timescale 1ns/1ps
+
+// =============================================================================
+// Module : tang_nano_9k_top
+// File   : rtl/board/tang_nano_9k_top.sv
+// -----------------------------------------------------------------------------
+// Board top for the Sipeed Tang Nano 9K (GW1NR-9C). The only module connected
+// to pins. Generates the 12 MHz system clock from the 27 MHz crystal with the
+// Gowin rPLL and holds the SoC in reset until the PLL has locked.
+//
+// Parameters
+//   IMEM_FILE  program for instruction memory; relative paths resolve from the
+//              Gowin project folder (fpga/rv32i)
+//
+// Ports
+//   sys_clk   in     1   27 MHz crystal
+//   rst_n     in     1   reset button, active low
+//   gpio_pad  inout 32   GPIO pins (which bits reach real pins: .cst file)
+//   uart_tx   out    1   UART serial out
+//   uart_rx   in     1   UART serial in
+//
+// Clock: rPLL, CLKOUT = 27 MHz x (FBDIV_SEL + 1) / (IDIV_SEL + 1)
+//                     = 27 MHz x 4 / 9 = 12 MHz
+//   PFD = 27 / 9 = 3 MHz        (device range 3 .. 400 MHz: at the minimum)
+//   VCO = 12 x 48 = 576 MHz     (device range 400 .. 1200 MHz)
+//   Confirm these with Gowin's IP Core Generator (rPLL, 27 MHz in, 12 MHz out).
+//
+// Reset: rst_n AND pll_lock go to the SoC, whose rst_synchronizer makes it
+// synchronous. The SoC stays in reset while the button is pressed or the PLL
+// has not locked (its clock is not stable yet).
+//
+// The SoC's debug outputs (pc_current, instruction) are left unconnected here,
+// so they use no pins; the GPIO, UART and memory outputs keep the logic alive.
+// =============================================================================
+module tang_nano_9k_top #(
+    parameter IMEM_FILE = "../../program/program3.hex"
+) (
+    input  logic        sys_clk,
+    input  logic        rst_n,
+
+    inout  wire  [31:0] gpio_pad,
+    output logic        uart_tx,
+    input  logic        uart_rx
+);
+
+    localparam int CLK_FREQ = 12_000_000;   // must match the PLL output below
+
+    // ---------- PLL: 27 MHz -> 12 MHz ----------
+    logic clk;                              // system clock
+    logic pll_lock;                         // 1 = clk is stable
+
+    rPLL #(
+        .FCLKIN           ("27"),
+        .DEVICE           ("GW1NR-9C"),
+        .DYN_IDIV_SEL     ("false"),
+        .IDIV_SEL         (8),              // input divider:    / 9
+        .DYN_FBDIV_SEL    ("false"),
+        .FBDIV_SEL        (3),              // feedback divider: x 4
+        .DYN_ODIV_SEL     ("false"),
+        .ODIV_SEL         (48),             // VCO = 12 x 48 = 576 MHz
+        .PSDA_SEL         ("0000"),
+        .DYN_DA_EN        ("true"),
+        .DUTYDA_SEL       ("1000"),
+        .CLKOUT_FT_DIR    (1'b1),
+        .CLKOUTP_FT_DIR   (1'b1),
+        .CLKOUT_DLY_STEP  (0),
+        .CLKOUTP_DLY_STEP (0),
+        .CLKFB_SEL        ("internal"),
+        .CLKOUT_BYPASS    ("false"),
+        .CLKOUTP_BYPASS   ("false"),
+        .CLKOUTD_BYPASS   ("false"),
+        .DYN_SDIV_SEL     (2),
+        .CLKOUTD_SRC      ("CLKOUT"),
+        .CLKOUTD3_SRC     ("CLKOUT")
+    ) u_pll (
+        .CLKIN    (sys_clk),
+        .CLKOUT   (clk),
+        .LOCK     (pll_lock),
+        .CLKOUTP  (),
+        .CLKOUTD  (),
+        .CLKOUTD3 (),
+        .RESET    (1'b0),
+        .RESET_P  (1'b0),
+        .CLKFB    (1'b0),
+        .FBDSEL   (6'b000000),
+        .IDSEL    (6'b000000),
+        .ODSEL    (6'b000000),
+        .PSDA     (4'b0000),
+        .DUTYDA   (4'b0000),
+        .FDLY     (4'b0000)
+    );
+
+    // ---------- SoC ----------
+    rv32i_soc #(
+        .IMEM_FILE  (IMEM_FILE),
+        .DMEM_WORDS (256),
+        .CLK_FREQ   (CLK_FREQ)
+    ) u_soc (
+        .clk         (clk),
+        .rst_n       (rst_n & pll_lock),    // reset until the button is released AND the PLL locks
+        .pc_current  (),
+        .instruction (),
+        .gpio_pad    (gpio_pad),
+        .uart_tx     (uart_tx),
+        .uart_rx     (uart_rx)
+    );
+
+endmodule
