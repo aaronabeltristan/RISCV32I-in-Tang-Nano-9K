@@ -1,0 +1,92 @@
+# Board: Sipeed Tang Nano 9K
+
+**Folders:** `rtl/board/`, `constraints/` · **Module:** `tang_nano_9k_top` · **Status:** 🟡 synthesized; place & route and hardware test pending
+
+## Device
+
+| Item | Value |
+|---|---|
+| FPGA | Gowin GW1NR-LV9**QN88P**C6/I5 (the "P" variant has the on-chip PSRAM) |
+| Resources | 8,640 LUT4, 6,843 FF, 26 BSRAM, 17,280 bits of shadow SRAM |
+| Crystal | 27 MHz on pin 52 |
+
+## tang_nano_9k_top
+
+The only module connected to pins.
+
+| Instance | Role |
+|---|---|
+| `u_pll` (Gowin `rPLL`) | 27 MHz → 12 MHz system clock |
+| `u_gpio_pads` (`gpio_tristate`) | Tri-state buffers for the GPIO pins that exist on the board |
+| `u_soc` (`rv32i_soc`) | The system; `rst_n` = button AND PLL lock |
+
+| Parameter | Default | Description |
+|---|---|---|
+| `IMEM_FILE` | `"../../program/program3.hex"` | Program, relative to `fpga/rv32i` |
+| `GPIO_PINS` | 7 | GPIO bits that reach pins; must match the `.cst` |
+
+| Port | Dir | Width | Pin |
+|---|---|---|---|
+| `sys_clk` | in | 1 | 52 |
+| `rst_n` | in | 1 | 4 |
+| `gpio_pad` | inout | 7 | see below |
+| `uart_tx` | out | 1 | 17 |
+| `uart_rx` | in | 1 | 18 |
+
+## PLL
+
+```
+CLKOUT = 27 MHz × (FBDIV_SEL + 1) / (IDIV_SEL + 1) = 27 × 4 / 9 = 12 MHz
+```
+
+| Setting | Value | Device limit |
+|---|---|---|
+| IDIV_SEL | 8 (÷9) | PFD = 3 MHz (range 3–400 MHz: at the minimum) |
+| FBDIV_SEL | 3 (×4) | — |
+| ODIV_SEL | 48 | VCO = 576 MHz (range 400–1200 MHz) |
+
+Gowin's timing analysis recognises the PLL and derives the 12 MHz clock automatically (`u_pll/CLKOUT`). The PLL's other outputs (CLKOUTP 12 MHz, CLKOUTD 6 MHz, CLKOUTD3 4 MHz) are unused.
+
+**Reset:** the SoC is held in reset while the button is pressed or the PLL has not locked, so the first instruction runs on a stable clock.
+
+## Pins (`constraints/tang_nano_9k.cst`)
+
+| Port | Pin | Board part | I/O standard | Polarity |
+|---|---|---|---|---|
+| `sys_clk` | 52 | 27 MHz crystal | LVCMOS33 | — |
+| `rst_n` | 4 | Reset button | LVCMOS18, pull-up | Active low |
+| `uart_tx` | 17 | USB serial (BL702) | LVCMOS33 | Idle high |
+| `uart_rx` | 18 | USB serial (BL702) | LVCMOS33 | Idle high |
+| `gpio_pad[5:0]` | 10, 11, 13, 14, 15, 16 | 6 LEDs | LVCMOS18, pull-up, 8 mA | Active low: OUT = 0 lights the LED |
+| `gpio_pad[6]` | 3 | User button | LVCMOS18, pull-up | Active low: IN = 0 when pressed |
+
+The LEDs and buttons are on a 1.8 V bank. After reset, GPIO DIR = 0 releases the LED pins and the pull-ups keep the LEDs off.
+
+**Pin 4** is also the JTAG select pin. If place & route reports a dual-purpose-pin error (PR2017), enable it as regular I/O in Project → Configuration → Dual-Purpose Pin.
+
+**Adding GPIO pins:** raise `GPIO_PINS` in the board top and add `gpio_pad[n]` lines to the `.cst`. The SoC and the GPIO module need no change.
+
+## Timing (`constraints/tang_nano_9k.sdc`)
+
+```
+create_clock -name sys_clk -period 37.037 -waveform {0 18.518} [get_ports {sys_clk}]
+```
+
+Only the 27 MHz input is declared; the PLL output clocks are derived from it.
+
+| Result | Value |
+|---|---|
+| Fmax (synthesis estimate) | 14.45 MHz against the 12 MHz constraint |
+| Half-period load path | ~34.6 ns used of 41.7 ns available |
+| Place & route | pending |
+
+## Gowin project
+
+| Item | Value |
+|---|---|
+| Project file | `fpga/rv32i/rv32i.gprj` (not in git: `fpga/` is ignored) |
+| Top module | `tang_nano_9k_top` |
+| Sources | All `rtl/**/*.sv` files linked in place (not copied), plus `constraints/tang_nano_9k.cst` and `.sdc` |
+| Language | SystemVerilog 2017 |
+
+`rPLL` is a Gowin primitive, so Icarus cannot simulate `tang_nano_9k_top`; `rv32i_soc_tb` tests everything below it.

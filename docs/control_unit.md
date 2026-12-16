@@ -21,6 +21,7 @@
 | `a_sel` | out | 2 | ALU A: 00 zero, 01 rdata1, 10 PC |
 | `alu_op` | out | 4 | ALU operation |
 | `mem_write` | out | 1 | Store |
+| `mem_read` | out | 1 | Load (becomes the bus read strobe `dmem_read`) |
 | `result_src` | out | 2 | 00 ALU, 01 load, 10 PC + 4 |
 | `pc_src` | out | 2 | 00 PC + 4, 01 PC + imm, 10 JALR |
 
@@ -30,22 +31,23 @@ Fields used: `opcode = [6:0]`, `funct3 = [14:12]`, `funct7_5 = [30]`. The signal
 
 Decodes the opcode only.
 
-| Opcode | Value | reg_write | imm_src | alu_src | a_sel | alu_kind | mem_write | result_src | branch | jal | jalr |
-|---|---|---|---|---|---|---|---|---|---|---|---|
-| R | 0110011 | 1 | — | rdata2 | rdata1 | funct | 0 | ALU | 0 | 0 | 0 |
-| I-ALU | 0010011 | 1 | I | imm | rdata1 | funct | 0 | ALU | 0 | 0 | 0 |
-| LOAD | 0000011 | 1 | I | imm | rdata1 | ADD | 0 | load | 0 | 0 | 0 |
-| STORE | 0100011 | 0 | S | imm | rdata1 | ADD | 1 | — | 0 | 0 | 0 |
-| BRANCH | 1100011 | 0 | B | rdata2 | rdata1 | branch | 0 | — | 1 | 0 | 0 |
-| JAL | 1101111 | 1 | J | — | — | — | 0 | PC + 4 | 0 | 1 | 0 |
-| JALR | 1100111 | 1 | I | imm | rdata1 | ADD | 0 | PC + 4 | 0 | 0 | 1 |
-| LUI | 0110111 | 1 | U | imm | zero | ADD | 0 | ALU | 0 | 0 | 0 |
-| AUIPC | 0010111 | 1 | U | imm | PC | ADD | 0 | ALU | 0 | 0 | 0 |
-| other | FENCE, SYSTEM, invalid | 0 | I | rdata2 | zero | ADD | 0 | ALU | 0 | 0 | 0 |
+| Opcode | Value | reg_write | imm_src | alu_src | a_sel | alu_kind | mem_write | mem_read | result_src | branch | jal | jalr |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| R | 0110011 | 1 | — | rdata2 | rdata1 | funct | 0 | 0 | ALU | 0 | 0 | 0 |
+| I-ALU | 0010011 | 1 | I | imm | rdata1 | funct | 0 | 0 | ALU | 0 | 0 | 0 |
+| LOAD | 0000011 | 1 | I | imm | rdata1 | ADD | 0 | **1** | load | 0 | 0 | 0 |
+| STORE | 0100011 | 0 | S | imm | rdata1 | ADD | 1 | 0 | — | 0 | 0 | 0 |
+| BRANCH | 1100011 | 0 | B | rdata2 | rdata1 | branch | 0 | 0 | — | 1 | 0 | 0 |
+| JAL | 1101111 | 1 | J | — | — | — | 0 | 0 | PC + 4 | 0 | 1 | 0 |
+| JALR | 1100111 | 1 | I | imm | rdata1 | ADD | 0 | 0 | PC + 4 | 0 | 0 | 1 |
+| LUI | 0110111 | 1 | U | imm | zero | ADD | 0 | 0 | ALU | 0 | 0 | 0 |
+| AUIPC | 0010111 | 1 | U | imm | PC | ADD | 0 | 0 | ALU | 0 | 0 | 0 |
+| other | FENCE, SYSTEM, invalid | 0 | I | rdata2 | zero | ADD | 0 | 0 | ALU | 0 | 0 | 0 |
 
 - Every output gets a default before the `case`: no latches, and unknown opcodes do nothing.
 - BRANCH and JAL set `imm_src` for the separate PC + imm adder.
 - funct3/funct7 validity is not checked.
+- LUI loads a constant from the instruction, not from memory: `mem_read` = 0. Only `OP_LOAD` reads memory.
 
 ## alu_decoder
 

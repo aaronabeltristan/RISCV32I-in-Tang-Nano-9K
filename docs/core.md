@@ -2,7 +2,7 @@
 
 **Folder:** `rtl/core/` · **Module:** `rv32i_core` · **Status:** ✅ complete
 
-The processor itself: control unit and datapath, but no memories. Instruction and data memory connect through two interfaces, so the same core works with different memories.
+The processor itself: control unit and datapath, but no memories. The instruction port connects to the instruction memory; the data port is the bus master of `bus_interconnect`, which leads to the RAM and the peripherals ([bus.md](bus.md)).
 
 ## Ports
 
@@ -15,7 +15,8 @@ The processor itself: control unit and datapath, but no memories. Instruction an
 | `dmem_addr` | out | 32 | Data memory byte address (ALU result) |
 | `dmem_wdata` | out | 32 | Store data, placed in its byte lanes |
 | `dmem_byte_en` | out | 4 | Byte-lane write enables; 0000 = no store |
-| `dmem_rdata` | in | 32 | Data memory read word (asynchronous) |
+| `dmem_read` | out | 1 | Read strobe: 1 during a load (0 during reset) |
+| `dmem_rdata` | in | 32 | Read word from the bus (same cycle) |
 
 ## Implemented in the core
 
@@ -34,6 +35,7 @@ The processor itself: control unit and datapath, but no memories. Instruction an
 | ALU B mux | `u_src_b_mux` (mux2): rdata2 / imm, select `alu_src` |
 | ALU | `u_alu` |
 | Load/store | `u_lsu`, `mem_write & ~rst`, `funct3 = instruction[14:12]`, address = ALU result, store data = rdata2 |
+| Read strobe | `dmem_read = mem_read & ~rst` (from the control unit, not through the LSU: a read needs no lane handling) |
 | Result mux | `u_result_mux` (mux3): ALU / load data / PC + 4, select `result_src` |
 
 ## Datapath per instruction class
@@ -54,6 +56,7 @@ The processor itself: control unit and datapath, but no memories. Instruction an
 ## Design notes
 
 - **Separate PC + imm adder:** during a branch the ALU compares rs1 and rs2, so the target needs its own adder.
-- **Reset gating:** the instruction at address 0 is decoded during reset; `& ~rst` stops it from writing.
+- **Reset gating:** the instruction at address 0 is decoded during reset; `& ~rst` stops it from writing or reading.
+- **Why a read strobe:** `dmem_addr` is the ALU result in every cycle, so a peripheral cannot tell a load from an instruction whose result happens to equal its address. `dmem_read` marks real loads; the UART uses it to clear RX_VALID only on a real read of DATA.
 - **No combinational loop:** `alu_op` depends only on the instruction; `pc_src` depends on the ALU's `zero` flag afterwards.
 - **Critical path:** a load. It starts at the falling edge (instruction ready) and must reach the register file before the rising edge.

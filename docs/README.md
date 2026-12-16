@@ -1,25 +1,35 @@
-# RV32I Core: Documentation
+# RV32I SoC: Documentation
 
-Single-cycle RV32I processor in SystemVerilog for the Sipeed Tang Nano 9K (Gowin GW1NR-9).
-Every instruction completes in one clock cycle. This folder documents what is implemented in `rtl/`, section by section.
+Single-cycle RV32I processor in SystemVerilog, built into a small SoC (memory-mapped GPIO, UART and timer on a simple bus) for the Sipeed Tang Nano 9K (Gowin GW1NR-LV9QN88PC6/I5). Every instruction completes in one clock cycle; the system clock is 12 MHz, generated from the 27 MHz crystal by the on-chip PLL.
 
-## Block diagram
+This folder documents what is implemented in `rtl/`, section by section.
+
+## Diagrams
+
+**System: board top, SoC, bus and peripherals** (`rv32i_soc_diagram.svg`)
+
+![RV32I SoC on the Tang Nano 9K](rv32i_soc_diagram.svg)
+
+**Inside the core** (`rv32i_core_block_diagram.svg`): datapath and control unit, with the mux select codes and the data bus port.
 
 ![RV32I single-cycle core](rv32i_core_block_diagram.svg)
 
-`rv32i_core_block_diagram.svg`: datapath, control unit and both memories as implemented, with the mux select codes (PC mux, A mux, B mux, result mux) and the `jalr_mask` block.
+**Bus** (`bus_interconnect_diagram.svg`): see [bus.md](bus.md).
 
 ## Implementation status
 
 | Section | Folder | Document | Status |
 |---|---|---|---|
-| Core | `rtl/core/` | [core.md](core.md) | ✅ Complete: datapath and control wired, reset gating |
+| Core | `rtl/core/` | [core.md](core.md) | ✅ Complete: datapath and control wired, reset gating, read strobe |
 | Control unit | `rtl/control_unit/` | [control_unit.md](control_unit.md) | ✅ Complete: all RV32I opcodes decoded |
 | Datapath | `rtl/datapath/` | [datapath.md](datapath.md) | ✅ Complete: PC, adders, muxes, JALR mask, immediates, register file, ALU |
 | Load/store unit | `rtl/lsu/` | [lsu.md](lsu.md) | ✅ Complete for aligned accesses |
 | Memories | `rtl/memory/` | [memory.md](memory.md) | ✅ Instruction memory 4 KB (block RAM), data memory 1 KB (shadow SRAM) |
-| SoC | `rtl/soc/` | [soc.md](soc.md) | 🟡 Core + memories + debug outputs; no I/O, no clock/reset logic yet |
-| Verification | `sim/`, `tests/` | [verification.md](verification.md) | ✅ Unit tests, 3 core programs, official riscv-tests 40/40 |
+| Bus | `rtl/bus/` | [bus.md](bus.md) | ✅ Decoder, per-slave gating, read mux |
+| Peripherals | `rtl/periph/` | [periph.md](periph.md) | ✅ GPIO (32-bit, direction register), UART (8N1, 6 baud rates), timer (prescaler, compare) |
+| SoC | `rtl/soc/` | [soc.md](soc.md) | ✅ Core, memories, bus, peripherals, reset synchroniser |
+| Board | `rtl/board/`, `constraints/` | [board.md](board.md) | 🟡 PLL (12 MHz), pins and timing constraints written; place & route and hardware test pending |
+| Verification | `sim/`, `tests/`, `program/` | [verification.md](verification.md) | ✅ Unit tests for every block, SoC programs (RAM, control flow, GPIO, timer, UART), official riscv-tests 40/40 |
 
 ## ISA coverage
 
@@ -41,34 +51,57 @@ Every instruction completes in one clock cycle. This folder documents what is im
 ## Module hierarchy
 
 ```
-rv32i_soc                        rtl/soc/rv32i_soc.sv
-├── rv32i_core                   rtl/core/rv32i_core.sv
-│   ├── control_unit             rtl/control_unit/control_unit.sv
-│   │   ├── controller           rtl/control_unit/controller.sv
-│   │   ├── alu_decoder          rtl/control_unit/alu_decoder.sv
-│   │   └── branch_logic         rtl/control_unit/branch_logic.sv
-│   ├── program_counter          rtl/datapath/program_counter.sv
-│   ├── pc_adder   ×2            rtl/datapath/pc_adder.sv        (PC + 4, PC + imm)
-│   ├── jalr_mask                rtl/datapath/jalr_mask.sv
-│   ├── mux3       ×3            rtl/datapath/mux3.sv            (PC, A, result)
-│   ├── mux2                     rtl/datapath/mux2.sv            (B)
-│   ├── imm_generator            rtl/datapath/imm_generator.sv
-│   ├── regfile                  rtl/datapath/regfile.sv
-│   ├── alu                      rtl/datapath/alu.sv
-│   └── lsu                      rtl/lsu/lsu.sv
-│       ├── store_unit           rtl/lsu/store_unit.sv
-│       └── load_unit            rtl/lsu/load_unit.sv
-├── instruction_memory           rtl/memory/instruction_memory.sv
-└── data_memory                  rtl/memory/data_memory.sv
+tang_nano_9k_top                 rtl/board/tang_nano_9k_top.sv
+├── rPLL                         Gowin primitive: 27 MHz → 12 MHz
+├── gpio_tristate                rtl/periph/gpio/gpio_tristate.sv   (7 pins)
+└── rv32i_soc                    rtl/soc/rv32i_soc.sv
+    ├── rst_synchronizer         rtl/soc/rst_synchronizer.sv
+    ├── rv32i_core               rtl/core/rv32i_core.sv
+    │   ├── control_unit         rtl/control_unit/control_unit.sv
+    │   │   ├── controller       rtl/control_unit/controller.sv
+    │   │   ├── alu_decoder      rtl/control_unit/alu_decoder.sv
+    │   │   └── branch_logic     rtl/control_unit/branch_logic.sv
+    │   ├── program_counter      rtl/datapath/program_counter.sv
+    │   ├── pc_adder   ×2        rtl/datapath/pc_adder.sv        (PC + 4, PC + imm)
+    │   ├── jalr_mask            rtl/datapath/jalr_mask.sv
+    │   ├── mux3       ×3        rtl/datapath/mux3.sv            (PC, A, result)
+    │   ├── mux2                 rtl/datapath/mux2.sv            (B)
+    │   ├── imm_generator        rtl/datapath/imm_generator.sv
+    │   ├── regfile              rtl/datapath/regfile.sv
+    │   ├── alu                  rtl/datapath/alu.sv
+    │   └── lsu                  rtl/lsu/lsu.sv
+    │       ├── store_unit       rtl/lsu/store_unit.sv
+    │       └── load_unit        rtl/lsu/load_unit.sv
+    ├── instruction_memory       rtl/memory/instruction_memory.sv
+    ├── bus_interconnect         rtl/bus/bus_interconnect.sv
+    │   ├── bus_decoder          rtl/bus/bus_decoder.sv
+    │   ├── bus_gate   ×4        rtl/bus/bus_gate.sv
+    │   └── bus_read_mux         rtl/bus/bus_read_mux.sv
+    ├── data_memory              rtl/memory/data_memory.sv
+    ├── gpio                     rtl/periph/gpio/gpio.sv
+    ├── uart                     rtl/periph/uart/uart.sv
+    │   ├── baud_table           rtl/periph/uart/baud_table.sv
+    │   ├── uart_tx              rtl/periph/uart/uart_tx.sv
+    │   └── uart_rx              rtl/periph/uart/uart_rx.sv
+    └── timer                    rtl/periph/timer/timer.sv
+        ├── timer_prescaler      rtl/periph/timer/timer_prescaler.sv
+        └── timer_counter        rtl/periph/timer/timer_counter.sv
+
+shared by the peripherals:  byte_reg (rtl/periph/common/byte_reg.sv), sync_2ff (rtl/periph/common/sync_2ff.sv)
 ```
 
 ## Memory map
 
-| Space | Size | Decoded bits | Notes |
+| Region | Address | Decoded by | Size / registers |
 |---|---|---|---|
-| Instruction memory | 1024 × 32 (4 KB) | PC[11:2] | Aliases every 4 KB. Reset vector 0x0000_0000 |
-| Data memory | 256 × 32 (1 KB) | addr[9:2] | Aliases every 1 KB |
-| I/O | — | — | None yet |
+| Instruction memory | `0x0000_0000` (PC) | PC[11:2] | 1024 × 32 (4 KB); separate instruction port (Harvard) |
+| RAM | `0x0000_0000`–`0x7FFF_FFFF` | addr[31] = 0, then addr[9:2] | 256 × 32 (1 KB); aliases every 1 KB |
+| GPIO | `0x8000_0000` | addr[31] = 1, addr[9:8] = 00 | OUT, IN, DIR |
+| UART | `0x8000_0100` | addr[31] = 1, addr[9:8] = 01 | DATA, STATUS, BAUD |
+| Timer | `0x8000_0200` | addr[31] = 1, addr[9:8] = 10 | CTRL, COUNT, CMP, STATUS, PRESCALE |
+| Unmapped | `0x8000_0300` | addr[31] = 1, addr[9:8] = 11 | Reads 0, writes ignored |
+
+Partial decoding: only addr[31], addr[9:8] and the register bits addr[4:2] are compared, so regions alias. Every address with bit 31 set is I/O; for example GPIO is also at `0xFFFF_F800`, reachable in one instruction as `-2048(x0)`. Register details: [periph.md](periph.md).
 
 ## Shared encodings
 
@@ -83,48 +116,49 @@ Defined as `localparam`s in more than one file; they must stay identical.
 | `alu_op` | 4 | 0000 ADD, 0001 SUB, 0010 AND, 0011 OR, 0100 XOR, 0101 SLT, 0110 SLTU, 0111 SLL, 1000 SRL, 1001 SRA | alu_decoder, alu |
 | `result_src` | 2 | 00 ALU, 01 load data, 10 PC + 4 | controller, rv32i_core (result mux) |
 | `pc_src` | 2 | 00 PC + 4, 01 PC + imm, 10 JALR target | branch_logic, rv32i_core (PC mux) |
+| Memory map | — | addr[31], addr[9:8] | bus_decoder only |
 
 Unused select value `11` gives `'x` in every `mux3` (don't care).
 
 ## Clocking and reset
 
-| Element | Edge | Reset |
-|---|---|---|
-| program_counter | rising | synchronous, active high, PC → 0 |
-| regfile write | rising | none |
-| data_memory write | rising | none |
-| instruction_memory read | **falling** | none (contents from `$readmemh`) |
+| Item | Detail |
+|---|---|
+| System clock | 12 MHz from the rPLL (27 MHz × 4 / 9) |
+| Rising edge | PC, register file, data memory, all peripheral registers |
+| Falling edge | Instruction memory read: the instruction for the current PC is ready half a cycle after the PC changes, so the datapath has **half a period** |
+| Reset | Button `rst_n` AND PLL lock → `rst_synchronizer` (2 FF) → synchronous active-high `rst` for the core and peripherals. Starts in reset after configuration |
+| Reset values | PC = 0; peripheral registers 0 (UART BAUD = 4); register file and memories are not cleared |
 
-- The instruction for the current PC appears at the falling edge, so the rest of the datapath has **half a clock period**.
-- During reset the instruction at address 0 is still decoded; `reg_write` and `mem_write` are gated with `~rst`.
-
-## Synthesis results (GW1NR-9, top = rv32i_soc, program3.hex)
+## Synthesis (GW1NR-9, top = tang_nano_9k_top)
 
 | Resource | Used | Device | % |
 |---|---|---|---|
-| Logic | 2,343 (1,415 LUT, 64 ALU, 144 RAM16) | 8,640 | 28% |
-| Registers | 63 FF, 0 latches | 6,843 | <1% |
+| Logic | 2,990 (1,968 LUT, 158 ALU, 144 RAM16) | 8,640 | 35% |
+| Registers | 398 FF, 0 latches | 6,843 | 6% |
 | BSRAM | 2 (instruction memory, one register-file copy) | 26 | 8% |
-| Fmax (synthesis estimate) | **14.45 MHz** | — | — |
+| Clock | 12 MHz (PLL output derived automatically) | — | — |
+| Fmax (synthesis estimate) | **14.45 MHz** (18 logic levels) | — | meets 12 MHz with ~17% margin |
 
-Critical path: a load (falling edge → register file → ALU address → data memory → result mux → register file), about 34.6 ns, which must fit in half a period.
+Critical path: a load (falling edge → register file → ALU address → data memory → result mux → register file), which must fit in half a period. Per-block breakdown: [soc.md](soc.md). Place & route timing is the final word and is still pending.
 
 ## Known limitations
 
 | Limitation | Consequence |
 |---|---|
 | ECALL / EBREAK do not trap | Not fully RV32I compliant |
-| No CSRs, no interrupts | No trap handling |
+| No CSRs, no interrupts | No trap handling; the timer MATCH flag and UART flags must be polled |
 | Misaligned loads/stores use the aligned location | Wrong bytes, silently (spec: support or exception) |
-| Data memory 1 KB | Small programs only; global data and stack share it |
-| Falling-edge fetch | Fmax about 14 MHz; too slow for the 27 MHz crystal directly |
-| No memory-mapped I/O | No LEDs, UART or timer; debug ports only |
+| RAM 1 KB | Small programs only; global data and stack share it |
+| Falling-edge fetch | The datapath has half a period; Fmax about 14 MHz |
+| 7 of 32 GPIO bits on pins | Raise `GPIO_PINS` in the board top and add `.cst` lines for more |
 
 ## Simulation commands (from the project folder)
 
 | Command | Runs |
 |---|---|
 | `.\run_sim.ps1 <module>_tb` | One unit testbench |
-| `.\run_sim.ps1 rv32i_core_tb` | Core program test; choose `TEST = 1/2/3` in the testbench |
+| `.\run_sim.ps1 rv32i_core_tb` | Core program test; `TEST = 1/2/3` in the testbench |
+| `.\run_sim.ps1 rv32i_soc_tb` | SoC program test; `TEST = 2/3/4` in the testbench |
 | `.\tests\official\run_official.ps1` | All 40 official tests |
 | add `-Waves` | Open GTKWave |
