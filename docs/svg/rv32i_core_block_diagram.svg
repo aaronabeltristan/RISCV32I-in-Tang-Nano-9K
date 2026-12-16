@@ -248,9 +248,9 @@
 <text x="1080.0" y="874.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Load:     ALU = rs1 + imm, result = load data</text>
 <text x="1080.0" y="887.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Store:    ALU = rs1 + imm, rs2 -> LSU -> memory</text>
 <text x="1080.0" y="900.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">Branch:   ALU sub / slt / sltu, zero -> branch logic,</text>
-<text x="1080.0" y="913.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">             PC <- PC + imm if taken</text>
-<text x="1080.0" y="926.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">JAL:      PC <- PC + imm,  rd <- PC + 4</text>
-<text x="1080.0" y="939.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">JALR:     PC <- (rs1 + imm) &amp; ~1,  rd <- PC + 4</text>
+<text x="1080.0" y="913.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">             PC &lt;- PC + imm if taken</text>
+<text x="1080.0" y="926.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">JAL:      PC &lt;- PC + imm,  rd &lt;- PC + 4</text>
+<text x="1080.0" y="939.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">JALR:     PC &lt;- (rs1 + imm) &amp; ~1,  rd &lt;- PC + 4</text>
 <text x="1080.0" y="952.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">LUI / AUIPC:  A = 0 / PC,  B = imm (U)</text>
 <text x="1080.0" y="965.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">A mux (mux3): a_sel 00 = 0, 01 = rdata1, 10 = PC</text>
 <text x="1080.0" y="978.0" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">B mux (mux2): alu_src 0 = rdata2, 1 = imm</text>
