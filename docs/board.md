@@ -1,6 +1,6 @@
 # Board: Sipeed Tang Nano 9K
 
-**Folders:** `rtl/board/`, `constraints/` · **Module:** `tang_nano_9k_top` · **Status:** 🟡 place & route meets 12 MHz; hardware test pending
+**Folders:** `rtl/board/`, `constraints/` · **Module:** `tang_nano_9k_top` · **Status:** ✅ place & route meets 12 MHz; runs on the board
 
 ## Device
 
@@ -81,6 +81,18 @@ Only the 27 MHz input is declared; the PLL output clocks are derived from it.
 | Earlier falling-edge fetch | 8.74 MHz after place & route: failed 12 MHz (half-period path ~57 ns of 41.7 ns) |
 
 If routing seems to hang at Routing Phase 2, turn off Project → Configuration → Place & Route → Route → **Run Timing Driven**; the timing report still checks the result.
+
+## Programming
+
+| Item | Value |
+|---|---|
+| Tool | openFPGALoader (OSS CAD Suite), run through the suite's environment so its libraries are found: `cmd /c "C:\oss-cad-suite\environment.bat && openFPGALoader -b tangnano9k fpga\rv32i\impl\pnr\rv32i.fs"` |
+| Target | SRAM (lost at power-off; reload after each power cycle). Gowin advises against writing the on-chip flash through the board's USB-JTAG |
+| Gowin Programmer 1.9.11.02 | Found the cable and the device but hung at 0% during SRAM Program. A hung instance also keeps the USB-JTAG open ("Cable failed to open via the channel") until it is ended in Task Manager |
+
+## First hardware test
+
+`program/program5.hex` (Fibonacci): the UART prints F(0) to F(47) at 115200 baud, one line every 250 ms, repeating; LED0 toggles on every line. **Both worked on the first load.** This exercises the core, the rising-edge fetch, RAM, the UART TX, the timer, GPIO output, the PLL clock and the reset path on real hardware.
 
 ## Gowin project
 

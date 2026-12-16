@@ -52,6 +52,12 @@ Run: `.\tests\official\run_official.ps1`. Details: `tests/official/README.md`.
 
 **Fetch check:** `rv32i_core_tb`, `rv32i_soc_tb` and the official testbench compare the instruction with the memory word at `pc_current` every cycle. A mismatch (fetch wired to the wrong PC, missing reset mux) stops the run at the first wrong cycle.
 
+## Hardware
+
+| Program | Result |
+|---|---|
+| `program5.hex` on the Tang Nano 9K (12 MHz) | ✅ UART prints F(0)–F(47) correctly, LED0 toggles |
+
 ## Not verified yet
 
 | Area | Reason |
@@ -59,4 +65,4 @@ Run: `.\tests\official\run_official.ps1`. Details: `tests/official/README.md`.
 | ECALL / EBREAK traps | Not implemented |
 | Misaligned accesses | Not supported |
 | Board top (PLL) | Gowin primitive; not simulated with Icarus |
-| Hardware on the board | Pending the first board program |
+| GPIO input and UART RX on the board | Simulated only; program5 uses UART TX, timer and GPIO output |

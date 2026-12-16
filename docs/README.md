@@ -28,7 +28,7 @@ This folder documents what is implemented in `rtl/`, section by section.
 | Bus | `rtl/bus/` | [bus.md](bus.md) | ✅ Decoder, per-slave gating, read mux |
 | Peripherals | `rtl/periph/` | [periph.md](periph.md) | ✅ GPIO (32-bit, direction register), UART (8N1, 6 baud rates), timer (prescaler, compare) |
 | SoC | `rtl/soc/` | [soc.md](soc.md) | ✅ Core, memories, bus, peripherals, reset synchroniser |
-| Board | `rtl/board/`, `constraints/` | [board.md](board.md) | 🟡 PLL (12 MHz), pins and timing constraints; place & route meets 12 MHz (16.57 MHz); hardware test pending |
+| Board | `rtl/board/`, `constraints/` | [board.md](board.md) | ✅ PLL (12 MHz), pins and timing constraints; place & route meets 12 MHz (16.57 MHz); runs on the board (program5: UART and LED) |
 | Verification | `sim/`, `tests/`, `program/` | [verification.md](verification.md) | ✅ Unit tests for every block, SoC programs (RAM, control flow, GPIO, timer, UART), official riscv-tests 40/40 |
 
 ## ISA coverage
