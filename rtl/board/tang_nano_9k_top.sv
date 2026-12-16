@@ -11,11 +11,13 @@
 // Parameters
 //   IMEM_FILE  program for instruction memory; relative paths resolve from the
 //              Gowin project folder (fpga/rv32i)
+//   GPIO_PINS  GPIO bits that reach real pins (default 7: 6 LEDs + 1 button);
+//              must match the gpio_pad entries in constraints/tang_nano_9k.cst
 //
 // Ports
 //   sys_clk   in     1   27 MHz crystal
 //   rst_n     in     1   reset button, active low
-//   gpio_pad  inout 32   GPIO pins (which bits reach real pins: .cst file)
+//   gpio_pad  inout GPIO_PINS  GPIO pins 0 .. GPIO_PINS-1 (see the .cst file)
 //   uart_tx   out    1   UART serial out
 //   uart_rx   in     1   UART serial in
 //
@@ -29,16 +31,21 @@
 // synchronous. The SoC stays in reset while the button is pressed or the PLL
 // has not locked (its clock is not stable yet).
 //
+// GPIO: the SoC's GPIO register is 32 bits wide. Only bits 0 .. GPIO_PINS-1
+// get tri-state pin buffers here; the other bits have no pin, and their IN
+// bits read 0.
+//
 // The SoC's debug outputs (pc_current, instruction) are left unconnected here,
 // so they use no pins; the GPIO, UART and memory outputs keep the logic alive.
 // =============================================================================
 module tang_nano_9k_top #(
-    parameter IMEM_FILE = "../../program/program3.hex"
+    parameter     IMEM_FILE = "../../program/program4.hex",
+    parameter int GPIO_PINS = 7
 ) (
     input  logic        sys_clk,
     input  logic        rst_n,
 
-    inout  wire  [31:0] gpio_pad,
+    inout  wire  [GPIO_PINS-1:0] gpio_pad,
     output logic        uart_tx,
     input  logic        uart_rx
 );
@@ -90,6 +97,19 @@ module tang_nano_9k_top #(
         .FDLY     (4'b0000)
     );
 
+    // ---------- GPIO pins ----------
+    logic [31:0]          gpio_out, gpio_oe, gpio_in;
+    logic [GPIO_PINS-1:0] pad_in;
+
+    gpio_tristate #(.WIDTH(GPIO_PINS)) u_gpio_pads (
+        .pad (gpio_pad),
+        .out (gpio_out[GPIO_PINS-1:0]),
+        .oe  (gpio_oe[GPIO_PINS-1:0]),
+        .in  (pad_in)
+    );
+
+    assign gpio_in = {{(32-GPIO_PINS){1'b0}}, pad_in};     // bits without a pin read 0
+
     // ---------- SoC ----------
     rv32i_soc #(
         .IMEM_FILE  (IMEM_FILE),
@@ -100,7 +120,9 @@ module tang_nano_9k_top #(
         .rst_n       (rst_n & pll_lock),    // reset until the button is released AND the PLL locks
         .pc_current  (),
         .instruction (),
-        .gpio_pad    (gpio_pad),
+        .gpio_out    (gpio_out),
+        .gpio_oe     (gpio_oe),
+        .gpio_in     (gpio_in),
         .uart_tx     (uart_tx),
         .uart_rx     (uart_rx)
     );

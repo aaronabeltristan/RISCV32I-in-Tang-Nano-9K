@@ -26,7 +26,6 @@ rtl/memory/data_memory.sv
 rtl/periph/common/byte_reg.sv
 rtl/periph/common/sync_2ff.sv
 rtl/periph/gpio/gpio.sv
-rtl/periph/gpio/gpio_tristate.sv
 rtl/periph/uart/uart.sv
 rtl/periph/uart/uart_tx.sv
 rtl/periph/uart/uart_rx.sv

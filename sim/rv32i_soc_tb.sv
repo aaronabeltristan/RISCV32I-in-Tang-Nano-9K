@@ -13,7 +13,8 @@
 //                                   UART TX "OK" and RX, unmapped block reads 0
 //
 // CLK_FREQ is overridden to 1_152_000 so the UART runs at 10 clocks per bit
-// (115200 baud). GPIO pins 31:8 are driven by the testbench with 0x5A5A5A
+// (115200 baud). The testbench models the GPIO pins: a pin whose gpio_oe bit
+// is 1 carries gpio_out; the others carry outside levels 0x5A5A5A on 31:8
 // (program4 makes pins 7:0 outputs).
 //
 // IMEM_FILE is overridden with a path relative to the project folder
@@ -34,18 +35,13 @@ module rv32i_soc_tb;
     logic [31:0] instruction;
 
     // ---------- pins ----------
-    wire  [31:0] gpio_pad;
+    logic [31:0] gpio_out, gpio_oe, gpio_in;
     logic        uart_tx;
     logic        uart_rx = 1'b1;                           // testbench sender, idle high
 
-    // external levels on GPIO pins 31:8 (pins 7:0 are left free for outputs)
+    // pin model: driven pins show gpio_out, released pins show the outside level
     localparam logic [31:0] EXT_LEVELS = 32'h5A5A_5A00;
-    genvar e;
-    generate
-        for (e = 8; e < 32; e++) begin : g_ext
-            assign gpio_pad[e] = EXT_LEVELS[e];
-        end
-    endgenerate
+    assign gpio_in = (gpio_out & gpio_oe) | (EXT_LEVELS & ~gpio_oe);
 
     logic [7:0] tx_bytes [0:1];                            // bytes seen on uart_tx
 
@@ -59,7 +55,9 @@ module rv32i_soc_tb;
         .rst_n       (rst_n),
         .pc_current  (pc_current),
         .instruction (instruction),
-        .gpio_pad    (gpio_pad),
+        .gpio_out    (gpio_out),
+        .gpio_oe     (gpio_oe),
+        .gpio_in     (gpio_in),
         .uart_tx     (uart_tx),
         .uart_rx     (uart_rx)
     );
@@ -173,10 +171,10 @@ module rv32i_soc_tb;
         end
 
         checks++;                       // GPIO outputs on the pins
-        if (gpio_pad[7:0] !== 8'hA5 || dut.gpio_oe !== 32'h0000_00FF) begin
+        if (gpio_out[7:0] !== 8'hA5 || gpio_oe !== 32'h0000_00FF) begin
             errors++;
-            $display("ERROR GPIO pins 7:0 = %h (expected a5), oe = %h (expected 000000ff)",
-                     gpio_pad[7:0], dut.gpio_oe);
+            $display("ERROR GPIO out 7:0 = %h (expected a5), oe = %h (expected 000000ff)",
+                     gpio_out[7:0], gpio_oe);
         end
 
         checks++;                       // UART TX sent "OK"

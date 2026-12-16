@@ -1,0 +1,58 @@
+// =============================================================================
+// File   : constraints/tang_nano_9k.cst
+// Board  : Sipeed Tang Nano 9K (GW1NR-LV9QN88PC6/I5)
+// Top    : tang_nano_9k_top
+// -----------------------------------------------------------------------------
+// Pin assignments. Bank 3 (LEDs, buttons) runs at 1.8 V, the clock and UART
+// pins at 3.3 V.
+//
+//   port          pin  board part                  polarity
+//   sys_clk       52   27 MHz crystal              -
+//   rst_n          4   reset button                active low (pressed = 0)
+//   uart_tx       17   USB-UART (BL702) RX         idle high
+//   uart_rx       18   USB-UART (BL702) TX         idle high
+//   gpio_pad[0]   10   LED 0                       active low (OUT = 0 lights it)
+//   gpio_pad[1]   11   LED 1                       active low
+//   gpio_pad[2]   13   LED 2                       active low
+//   gpio_pad[3]   14   LED 3                       active low
+//   gpio_pad[4]   15   LED 4                       active low
+//   gpio_pad[5]   16   LED 5                       active low
+//   gpio_pad[6]    3   user button                 active low (IN = 0 when pressed)
+//   gpio_pad[31:7]     not assigned yet (header pins)
+//
+// LEDs: GPIO DIR resets to 0, so after reset the LED pins are released and the
+// pull-ups keep the LEDs off. Software sets DIR bits 5:0 to 1 and writes
+// OUT = 0 for "on".
+// =============================================================================
+
+// ---------- clock ----------
+IO_LOC  "sys_clk" 52;
+IO_PORT "sys_clk" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// ---------- reset button ----------
+IO_LOC  "rst_n" 4;
+IO_PORT "rst_n" IO_TYPE=LVCMOS18 PULL_MODE=UP;
+
+// ---------- UART (on-board USB serial) ----------
+IO_LOC  "uart_tx" 17;
+IO_PORT "uart_tx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+IO_LOC  "uart_rx" 18;
+IO_PORT "uart_rx" IO_TYPE=LVCMOS33 PULL_MODE=UP;
+
+// ---------- GPIO 5:0: on-board LEDs ----------
+IO_LOC  "gpio_pad[0]" 10;
+IO_PORT "gpio_pad[0]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+IO_LOC  "gpio_pad[1]" 11;
+IO_PORT "gpio_pad[1]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+IO_LOC  "gpio_pad[2]" 13;
+IO_PORT "gpio_pad[2]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+IO_LOC  "gpio_pad[3]" 14;
+IO_PORT "gpio_pad[3]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+IO_LOC  "gpio_pad[4]" 15;
+IO_PORT "gpio_pad[4]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+IO_LOC  "gpio_pad[5]" 16;
+IO_PORT "gpio_pad[5]" IO_TYPE=LVCMOS18 PULL_MODE=UP DRIVE=8;
+
+// ---------- GPIO 6: on-board user button ----------
+IO_LOC  "gpio_pad[6]" 3;
+IO_PORT "gpio_pad[6]" IO_TYPE=LVCMOS18 PULL_MODE=UP;

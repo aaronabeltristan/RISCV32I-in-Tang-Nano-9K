@@ -20,7 +20,9 @@
 //                          (synchronised by rst_synchronizer)
 //   pc_current   out  32   current PC (debug)
 //   instruction  out  32   current instruction (debug)
-//   gpio_pad     inout 32  GPIO pins (tri-state buffers in gpio_tristate)
+//   gpio_out     out  32   GPIO OUT register (value to drive)
+//   gpio_oe      out  32   GPIO DIR register (output enable per pin)
+//   gpio_in      in   32   GPIO pin levels (asynchronous; synchronised in gpio)
 //   uart_tx      out   1   UART serial out (idle high)
 //   uart_rx      in    1   UART serial in (asynchronous)
 //
@@ -32,8 +34,8 @@
 //   timer               addr[31] = 1, addr[9:8] = 10   0x8000_0200
 //   unmapped            addr[31] = 1, addr[9:8] = 11   reads 0, writes ignored
 //
-// The tri-state buffers (gpio_tristate) are here because rv32i_soc is the
-// top level in the Gowin project; they must sit on the pins.
+// The GPIO tri-state buffers (gpio_tristate) are in the board top, on the
+// pins, so the board decides how many GPIO bits reach real pins.
 // =============================================================================
 module rv32i_soc #(
     parameter     IMEM_FILE  = "../../program/program3.hex",
@@ -46,7 +48,9 @@ module rv32i_soc #(
     output logic [31:0] pc_current,
     output logic [31:0] instruction,
 
-    inout  wire  [31:0] gpio_pad,
+    output logic [31:0] gpio_out,
+    output logic [31:0] gpio_oe,
+    input  logic [31:0] gpio_in,
     output logic        uart_tx,
     input  logic        uart_rx
 );
@@ -72,9 +76,6 @@ module rv32i_soc #(
     logic [3:0]  ram_byte_en, gpio_byte_en, uart_byte_en, timer_byte_en;
     logic        ram_re,    gpio_re,    uart_re,    timer_re;
     logic [31:0] ram_rdata, gpio_rdata, uart_rdata, timer_rdata;
-
-    // ---------- GPIO pin side ----------
-    logic [31:0] gpio_in, gpio_out, gpio_oe;
 
     rv32i_core u_core (
         .clk          (clk),
@@ -145,13 +146,6 @@ module rv32i_soc #(
         .gpio_in  (gpio_in),
         .gpio_out (gpio_out),
         .gpio_oe  (gpio_oe)
-    );
-
-    gpio_tristate u_gpio_pads (
-        .pad (gpio_pad),
-        .out (gpio_out),
-        .oe  (gpio_oe),
-        .in  (gpio_in)
     );
 
     // ---------- slave: UART ----------
