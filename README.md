@@ -6,6 +6,8 @@ Single-cycle RV32I processor in SystemVerilog, built into a small SoC (memory-ma
 
 The documentation in `docs/` covers what is implemented in `rtl/`, section by section: one page per part in `docs/md/`, with its diagram in `docs/svg/`.
 
+Simulator for the RISCV32I was also developed using Vite and TypeScript in which can be accessed through this link: [RISCV32I - Single Cycle Simulator](https://aaronabeltristan.github.io/RISCV32I-in-Tang-Nano-9K/app/).
+
 ## Diagrams
 
 **System: board top, SoC, bus and peripherals** (`docs/svg/rv32i_soc_diagram.svg`)
