@@ -18,19 +18,18 @@
 //            rv32i_core_tb -> imem[n] -> word   (instruction memory word n)
 //            rv32i_core_tb -> dmem[n] -> word   (data memory word n)
 module rv32i_core_tb;
-    localparam int TEST       = 3;              // 1 = basic, 2 = ALU + memory, 3 = control flow
-
-    // all program file names have the same length (20 characters)
-    localparam     PROGRAM    = (TEST == 1) ? "program/program1.hex" :
-                                (TEST == 2) ? "program/program2.hex" : "program/program3.hex";
-    localparam int RUN_CYCLES = (TEST == 1) ? 10 : (TEST == 2) ? 40 : 60;
+    localparam int TEST       = 6;
+    localparam PROGRAM  = (TEST == 1) ? "program/program1.hex" :
+                                 (TEST == 2) ? "program/program2.hex" :
+                                 (TEST == 3) ? "program/program3.hex" : "program/program6.hex";
+    localparam int RUN_CYCLES = (TEST == 1) ? 20 : (TEST == 2) ? 50 : (TEST == 3) ? 70 : 20;
     localparam int IMEM_SHOW  = 48;             // instruction memory words to dump
     localparam int DMEM_SHOW  = 20;             // data memory words to dump (0x40 = word 16)
 
     logic        clk = 0;
     logic        rst = 1;
     logic [31:0] instruction;
-    logic [31:0] pc_current;                    // PC of the instruction being executed
+    logic [31:0] pc_current;                    // PC of the instruction being fetched (IF)
     logic [31:0] instruction_addr;              // next PC: instruction memory address (rising-edge fetch)
 
     logic [31:0] dmem_addr, dmem_wdata, dmem_rdata;
@@ -43,16 +42,16 @@ module rv32i_core_tb;
 
     // ---------- core and memories ----------
     rv32i_core dut (
-        .clk          (clk),
-        .rst          (rst),
-        .instruction  (instruction),
-        .pc_current   (pc_current),
+        .clk              (clk),
+        .rst              (rst),
+        .if_instruction   (instruction),
+        .pc_current       (pc_current),
         .instruction_addr (instruction_addr),
-        .dmem_addr    (dmem_addr),
-        .dmem_wdata   (dmem_wdata),
-        .dmem_byte_en (dmem_byte_en),
-        .dmem_read    (),
-        .dmem_rdata   (dmem_rdata)
+        .dmem_addr        (dmem_addr),
+        .dmem_wdata       (dmem_wdata),
+        .dmem_byte_en     (dmem_byte_en),
+        .dmem_read        (),
+        .dmem_rdata       (dmem_rdata)
     );
 
     instruction_memory #(.MEM_FILE(PROGRAM)) u_imem (
@@ -84,21 +83,21 @@ module rv32i_core_tb;
         end
     endgenerate
 
-    // ---------- trace: what is about to be written at each rising edge ----------
+    // ---------- trace: ID stage about to write / redirect at each rising edge ----------
     always @(posedge clk) if (!rst)
-        $display("t=%0t  PC=%h  instr=%h  reg_write=%b  rd=x%0d  result=%h  pc_src=%b  byte_en=%b",
-                 $time, pc_current, instruction, dut.reg_write, instruction[11:7], dut.result,
-                 dut.pc_src, dmem_byte_en);
+        $display("t=%0t  IF_PC=%h  ID_PC=%h  ID_instr=%h  reg_write=%b  rd=x%0d  result=%h  pc_src=%b  byte_en=%b",
+                 $time, pc_current, dut.id_pc, dut.id_instruction,
+                 dut.id_reg_write, dut.id_instruction[11:7], dut.id_result,
+                 dut.id_pc_src, dmem_byte_en);
 
     // ---------- fetch alignment ----------
-    // With the rising-edge fetch the memory reads instruction_addr (next PC) on the same
-    // edge that loads the PC, so every cycle the instruction must be the word at
-    // the current PC. A mismatch means the fetch is wired wrong (for example the
-    // reset mux to address 0). Counted as an error, not in the check total.
+    // Checks that if_instruction matches the word at pc_current (IF stage).
+    // Note: on a 2-stage core with redirects/flushes, this may need a guard
+    // if instruction_addr is driven from ID-stage pc_src.
     always @(posedge clk) if (!rst)
         if (instruction !== u_imem.memory[pc_current[11:2]]) begin
             errors++;
-            $display("ERROR fetch: PC=%h  instr=%h, memory holds %h",
+            $display("ERROR fetch: IF_PC=%h  if_instr=%h, memory holds %h",
                      pc_current, instruction, u_imem.memory[pc_current[11:2]]);
         end
 
@@ -198,6 +197,28 @@ module rv32i_core_tb;
         end
     endtask
 
+    // ---------------- test 6 (Simple Branch Logic for IF_ID pipeline) -------------
+    task automatic check_branch_logic();
+        check_reg(1, 32'd1);
+        check_reg(2, 32'd1);
+        check_reg(3, 32'd1);
+
+        checks++;
+        if (dut.u_regfile.gpr[10] === 32'd1) begin
+            errors++;
+            $display("ERROR x10 leaked (shadow instruction executed)");
+        end
+
+        checks++;
+        if (dut.u_regfile.gpr[11] === 32'd1) begin
+            errors++;
+            $display("ERROR x11 leaked (shadow instruction executed)");
+        end
+
+        $display("INFO program6: x10=%h x11=%h PC=%h",
+                    dut.u_regfile.gpr[10], dut.u_regfile.gpr[11], pc_current);
+    endtask
+
     initial begin
         $dumpfile("wform/rv32i_core_tb.vcd");
         $dumpvars(0, rv32i_core_tb);
@@ -211,9 +232,11 @@ module rv32i_core_tb;
         #1;
 
         case (TEST)
-            1:       checks_basic();
-            2:       checks_alu_mem();
-            default: checks_control_flow();
+            1:  checks_basic();
+            2:  checks_alu_mem();
+            3:  checks_control_flow();
+            6:  check_branch_logic();
+           default:;
         endcase
 
         // all tests: x0 must never be written
@@ -227,4 +250,4 @@ module rv32i_core_tb;
         else             $display("FAIL: %0d errors in %0d checks", errors, checks);
         $finish;
     end
-endmodule   
+endmodule

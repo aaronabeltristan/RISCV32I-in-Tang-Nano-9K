@@ -6,6 +6,7 @@ rtl/control_unit/alu_decoder.sv
 rtl/control_unit/branch_logic.sv
 rtl/datapath/program_counter.sv
 rtl/datapath/pc_adder.sv
+rtl/datapath/if_id.sv
 rtl/datapath/mux2.sv
 rtl/datapath/mux3.sv
 rtl/datapath/jalr_mask.sv

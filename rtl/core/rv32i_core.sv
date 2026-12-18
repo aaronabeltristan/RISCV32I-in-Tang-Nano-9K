@@ -52,7 +52,7 @@ module rv32i_core (
     input  logic        rst,
 
     // instruction memory interface
-    input  logic [31:0] instruction,
+    input  logic [31:0] if_instruction,
     output logic [31:0] pc_current,
     output logic [31:0] instruction_addr,
 
@@ -64,130 +64,159 @@ module rv32i_core (
     input  logic [31:0] dmem_rdata
 );
 
-    // ---------- control signals ----------
-    logic       reg_write;
-    logic [2:0] imm_src;
-    logic       alu_src;
-    logic [1:0] a_sel;
-    logic [3:0] alu_op;
-    logic       mem_write;
-    logic       mem_read;
-    logic [1:0] result_src;
-    logic [1:0] pc_src;         // next-PC select, from branch_logic
+    // ---------- IF-stage signals ----------
+    logic [31:0] if_pc;
+    logic [31:0] if_pc_plus4;
+    logic [31:0] if_pc_mux_out;
 
-    // ---------- datapath signals ----------
-    logic [31:0] pc_mux_out;
-    logic [31:0] jalr_out;
-    logic [31:0] pc_plus4;
-    logic [31:0] pc_plusimm;
-    logic [31:0] rdata1, rdata2;
-    logic [31:0] imm32;
-    logic [31:0] src_a_mux_out, src_b_mux_out;
-    logic [31:0] alu_res;
-    logic        zero;
-    logic [31:0] load_data;
-    logic [31:0] result;
+    // ---------- ID-stage control signals ----------
+    logic       id_reg_write;
+    logic [2:0] id_imm_src;
+    logic       id_alu_src;
+    logic [1:0] id_a_sel;
+    logic [3:0] id_alu_op;
+    logic       id_mem_write;
+    logic       id_mem_read;
+    logic [1:0] id_result_src;
+    logic [1:0] id_pc_src;         // next-PC select, from branch_logic
 
-    control_unit u_control_unit (
-        .instruction (instruction),
-        .zero        (zero),
-        .reg_write   (reg_write),
-        .imm_src     (imm_src),
-        .alu_src     (alu_src),
-        .a_sel       (a_sel),
-        .alu_op      (alu_op),
-        .mem_write   (mem_write),
-        .mem_read    (mem_read),
-        .result_src  (result_src),
-        .pc_src      (pc_src)
-    );
+    // ---------- ID-stage datapath signals ----------
+    logic [31:0] id_pc;
+    logic [31:0] id_instruction;
+    logic [31:0] id_jalr_out;
+    logic [31:0] id_pc_plus4;
+    logic [31:0] id_pc_plusimm;
+    logic [31:0] id_rdata1;
+    logic [31:0] id_rdata2;
+    logic [31:0] id_imm32;
+    logic [31:0] id_src_a_mux_out;
+    logic [31:0] id_src_b_mux_out;
+    logic [31:0] id_alu_res;
+    logic        id_zero;
+    logic [31:0] id_load_data;
+    logic [31:0] id_result;
 
-    pc_adder u_pc_plusimm (    // branch / JAL target
-        .A(pc_current),
-        .B(imm32),
-        .out(pc_plusimm)
-    );
+    assign if_pc = pc_current;
 
-    pc_adder u_pc_plus4 (    // next sequential PC, return address
-        .A(pc_current),
+    // Fetch-stage sequential PC + 4
+    pc_adder u_if_pc_plus4 (
+        .A(if_pc),
         .B(32'd4),
-        .out(pc_plus4)
+        .out(if_pc_plus4)
+    );
+
+    // ID-stage target and link address adders
+    pc_adder u_pc_plusimm (    // branch / JAL target
+        .A(id_pc),
+        .B(id_imm32),
+        .out(id_pc_plusimm)
+    );
+
+    pc_adder u_id_pc_plus4 (   // JAL / JALR return address
+        .A(id_pc),
+        .B(32'd4),
+        .out(id_pc_plus4)
     );
 
     // JALR target: (rs1 + imm) with bit 0 cleared (spec)
     jalr_mask u_jalr_mask (
-        .addr   (alu_res),
-        .target (jalr_out)
+        .addr   (id_alu_res),
+        .target (id_jalr_out)
     );
 
-    // PC mux: 00 = PC + 4, 01 = PC + imm, 10 = JALR target (matches branch_logic PC_*)
+    // PC mux: 00 = IF PC + 4, 01 = ID PC + imm, 10 = JALR target (matches branch_logic PC_*)
     mux3 u_pc_mux (
-        .d0  (pc_plus4),
-        .d1  (pc_plusimm),
-        .d2  (jalr_out),
-        .sel (pc_src),
-        .y   (pc_mux_out)
+        .d0  (if_pc_plus4),
+        .d1  (id_pc_plusimm),
+        .d2  (id_jalr_out),
+        .sel (id_pc_src),
+        .y   (if_pc_mux_out)
     );
 
     // instruction memory address: the next PC, 0 during reset so that word 0
     // is ready when reset ends (the PC register also holds 0 during reset)
-    assign instruction_addr = rst ? 32'd0 : pc_mux_out;
+    assign instruction_addr = rst ? 32'd0 : if_pc_mux_out;
 
     program_counter u_pc (
         .clk     (clk),
         .rst     (rst),
-        .pc_next (pc_mux_out),            // from the PC mux
+        .pc_next (if_pc_mux_out),         // from the PC mux
         .pc_curr (pc_current)
     );
 
+    if_id u_if_id (
+        .clk            (clk),
+        .rst            (rst),
+        .pipeline_flush (id_pc_src != 2'b00),
+        .pipeline_stall (1'b0),
+        .if_instruction (if_instruction),
+        .if_pc          (if_pc),
+        .id_instruction (id_instruction),
+        .id_pc          (id_pc)
+    );
+
+    control_unit u_control_unit (
+        .instruction (id_instruction),
+        .zero        (id_zero),
+        .reg_write   (id_reg_write),
+        .imm_src     (id_imm_src),
+        .alu_src     (id_alu_src),
+        .a_sel       (id_a_sel),
+        .alu_op      (id_alu_op),
+        .mem_write   (id_mem_write),
+        .mem_read    (id_mem_read),
+        .result_src  (id_result_src),
+        .pc_src      (id_pc_src)
+    );
+
     imm_generator u_imm_gen (
-        .instr   (instruction),
-        .imm_src (imm_src),
-        .imm_ext (imm32)
+        .instr   (id_instruction),
+        .imm_src (id_imm_src),
+        .imm_ext (id_imm32)
     );
 
     regfile u_regfile (
         .clk       (clk),
-        .reg_write (reg_write & ~rst),
-        .rs1       (instruction[19:15]),    // rs1
-        .rs2       (instruction[24:20]),    // rs2
-        .rd        (instruction[11:7]),     // rd
-        .wdata     (result),
-        .rdata1    (rdata1),
-        .rdata2    (rdata2)
+        .reg_write (id_reg_write & ~rst),
+        .rs1       (id_instruction[19:15]), // rs1
+        .rs2       (id_instruction[24:20]), // rs2
+        .rd        (id_instruction[11:7]),  // rd
+        .wdata     (id_result),
+        .rdata1    (id_rdata1),
+        .rdata2    (id_rdata2)
     );
 
     // A mux: 00 = 0, 01 = rdata1, 10 = PC (matches controller A_*)
     mux3 u_src_a_mux (
         .d0  (32'd0),
-        .d1  (rdata1),
-        .d2  (pc_current),
-        .sel (a_sel),
-        .y   (src_a_mux_out)
+        .d1  (id_rdata1),
+        .d2  (id_pc),
+        .sel (id_a_sel),
+        .y   (id_src_a_mux_out)
     );
 
     // B mux: 0 = rdata2, 1 = imm (matches controller B_*)
     mux2 u_src_b_mux (
-        .d0  (rdata2),
-        .d1  (imm32),
-        .sel (alu_src),
-        .y   (src_b_mux_out)
+        .d0  (id_rdata2),
+        .d1  (id_imm32),
+        .sel (id_alu_src),
+        .y   (id_src_b_mux_out)
     );
 
     alu u_alu (
-        .A      (src_a_mux_out),
-        .B      (src_b_mux_out),
-        .alu_op (alu_op),
-        .out    (alu_res),
-        .zero   (zero)
+        .A      (id_src_a_mux_out),
+        .B      (id_src_b_mux_out),
+        .alu_op (id_alu_op),
+        .out    (id_alu_res),
+        .zero   (id_zero)
     );
 
     lsu u_lsu (
-        .mem_write   (mem_write & ~rst),    // no stores during reset
-        .funct3      (instruction[14:12]),
-        .addr        (alu_res),
-        .store_data  (rdata2),
-        .load_data   (load_data),
+        .mem_write   (id_mem_write & ~rst), // no stores during reset
+        .funct3      (id_instruction[14:12]),
+        .addr        (id_alu_res),
+        .store_data  (id_rdata2),
+        .load_data   (id_load_data),
         .mem_rdata   (dmem_rdata),
         .mem_addr    (dmem_addr),
         .mem_wdata   (dmem_wdata),
@@ -195,15 +224,15 @@ module rv32i_core (
     );
 
     // read strobe for the bus: 1 during a load; no reads during reset
-    assign dmem_read = mem_read & ~rst;
+    assign dmem_read = id_mem_read & ~rst;
 
-    // result mux: 00 = ALU, 01 = load data, 10 = PC + 4 (matches controller RES_*)
+    // result mux: 00 = ALU, 01 = load data, 10 = ID PC + 4 (matches controller RES_*)
     mux3 u_result_mux (
-        .d0  (alu_res),
-        .d1  (load_data),
-        .d2  (pc_plus4),
-        .sel (result_src),
-        .y   (result)
+        .d0  (id_alu_res),
+        .d1  (id_load_data),
+        .d2  (id_pc_plus4),
+        .sel (id_result_src),
+        .y   (id_result)
     );
 
 endmodule

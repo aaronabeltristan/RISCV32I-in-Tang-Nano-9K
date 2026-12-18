@@ -85,16 +85,16 @@ module rv32i_soc #(
     logic [31:0] ram_rdata, gpio_rdata, uart_rdata, timer_rdata;
 
     rv32i_core u_core (
-        .clk          (clk),
-        .rst          (rst_sync),
-        .instruction  (instruction),
-        .pc_current   (pc_current),         // debug output
+        .clk              (clk),
+        .rst              (rst_sync),
+        .if_instruction   (instruction),
+        .pc_current       (pc_current),         // debug output
         .instruction_addr (instruction_addr),
-        .dmem_addr    (dmem_addr),
-        .dmem_wdata   (dmem_wdata),
-        .dmem_byte_en (dmem_byte_en),
-        .dmem_read    (dmem_read),
-        .dmem_rdata   (dmem_rdata)
+        .dmem_addr        (dmem_addr),
+        .dmem_wdata       (dmem_wdata),
+        .dmem_byte_en     (dmem_byte_en),
+        .dmem_read        (dmem_read),
+        .dmem_rdata       (dmem_rdata)
     );
 
     instruction_memory #(.MEM_FILE(IMEM_FILE)) u_imem (
