@@ -25,13 +25,13 @@ The GPIO tri-state pin buffers are not in the SoC: they are in the board top ([b
 |---|---|---|
 | `IMEM_FILE` | `"../../program/program7.hex"` (the board top passes program5) | Program for instruction memory. Relative paths resolve from the Gowin project folder `fpga/rv32i` in synthesis; testbenches override it with a path relative to the project root |
 | `DMEM_WORDS` | 256 | RAM size in 32-bit words |
-| `CLK_FREQ` | 12_000_000 | System clock in Hz, passed to the UART baud table |
+| `CLK_FREQ` | 12_000_000 | System clock in Hz, passed to the UART baud table (the board top passes 50_142_857) |
 
 ## Ports
 
 | Port | Dir | Width | Description |
 |---|---|---|---|
-| `clk` | in | 1 | System clock (12 MHz from the PLL on the board) |
+| `clk` | in | 1 | System clock (50.14 MHz from the PLL on the board) |
 | `rst_n` | in | 1 | Reset, active low, asynchronous (button AND PLL lock on the board) |
 | `pc_current` | out | 32 | Current PC (debug; unconnected in the board top) |
 | `instruction` | out | 32 | Current instruction (debug; unconnected in the board top) |
@@ -90,7 +90,7 @@ From Gowin's hierarchy view after synthesis (FF / ALU cells / LUT / block RAM / 
 | rst_synchronizer, gpio_tristate | 2 | - | 8 | - | - |
 | **Total** | **716** | **335** | **1,746** | **5** | **32** |
 
-Total with the board top: 2,273 logic (26%), 716 FF (11%), 5 BSRAM (19%). Fmax after place & route: 45.22 MHz against the 12 MHz clock.
+Total with the board top: 2,273 logic (26%), 716 FF (11%), 5 BSRAM (19%) for the v2.0 checkpoint build above. v2.1 (13-bit UART): 2,283 logic (27%), 718 registers, 5 BSRAM. Fmax after place & route: 52.76 MHz against the 50.14 MHz clock (over-constrained to 100 MHz; see [board.md](board.md)).
 
 **How Gowin mapped the memories:**
 - **Instruction memory -> 1 BSRAM** (synchronous read on the rising edge).

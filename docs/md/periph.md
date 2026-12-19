@@ -75,28 +75,30 @@ All three use the same slave interface and the same conventions. The peripherals
 | `0x04` | STATUS | R / W1C | 0 | Bit 0 TX_BUSY, bit 1 RX_VALID, bit 2 RX_OVERRUN (a byte arrived while the previous one was unread; write 1 to bit 2 to clear) |
 | `0x08` | BAUD | R/W | 4 | Bits [2:0] = baud select; change only while TX and RX are idle |
 
-**Baud table** (from the original design, computed from `CLK_FREQ` with rounding):
+**Baud table** (computed from `CLK_FREQ` with rounding; the board clock is 50.142857 MHz):
 
-| BAUD | Rate | Clocks per bit at 12 MHz | Error |
-|---|---|---|---|
-| 0 | 9600 | 1250 | 0% |
-| 1 | 19200 | 625 | 0% |
-| 2 | 38400 | 313 | 0.16% |
-| 3 | 57600 | 208 | 0.16% |
-| 4 (reset), 6, 7 | 115200 | 104 | 0.16% |
-| 5 | 230400 | 52 | 0.16% |
+| BAUD | Rate | Clocks per bit at 50.14 MHz | Error | At 12 MHz (v2.0) |
+|---|---|---|---|---|
+| 0 | 9600 | 5223 | +0.004% | 1250 |
+| 1 | 19200 | 2612 | -0.015% | 625 |
+| 2 | 38400 | 1306 | -0.015% | 313 |
+| 3 | 57600 | 871 | -0.053% | 208 |
+| 4 (reset), 6, 7 | 115200 | 435 | +0.062% | 104 |
+| 5 | 230400 | 218 | -0.168% | 52 |
+
+**Divider width:** `clks_per_bit` and the TX / RX counters are 13 bits (max 8191), enough for 9600 baud up to 78.6 MHz (14 bits would reach 157 MHz). They were 12 bits up to v2.0 (max 4095, 39.3 MHz). A value that does not fit is cut without any warning, and a counter that cannot reach `clks_per_bit - 1` never finishes a bit, so TX stays busy and RX never completes. Check the width whenever the clock changes.
 
 | Module | Role |
 |---|---|
 | `uart_tx` | State machine IDLE -> START -> 8 x DATA -> STOP; `busy` while not idle |
 | `uart_rx` | Samples each bit in its middle; a low pulse shorter than half a bit is rejected as a glitch; a frame whose stop bit is 0 is dropped |
-| `baud_table` | baud_sel -> clocks per bit, for any `CLK_FREQ` (12 bits: up to ~39 MHz at 9600 baud) |
+| `baud_table` | baud_sel -> clocks per bit, for any `CLK_FREQ` (13 bits: up to ~78 MHz at 9600 baud) |
 
 **Reads with a side effect:** reading DATA clears RX_VALID, using `sel & re` so only a real load counts. If a byte arrives in the same clock as the read, RX_VALID stays set (set wins).
 
 **Pins:** `uart_tx` (idle high), `uart_rx` (through `sync_2ff`). On the Tang Nano 9K they connect to the on-board USB serial converter (pins 17 and 18).
 
-**Resources:** 75 FF, about 121 LUT.
+**Resources:** 77 FF with the 13-bit counters (75 FF at 12 bits), about 121 LUT.
 
 ---
 
@@ -121,7 +123,7 @@ All three use the same slave interface and the same conventions. The peripherals
 | `timer_prescaler` | One-clock tick every PRESCALE + 1 clocks while enabled (">=" so lowering PRESCALE is safe) |
 | `timer_counter` | The counter: increments on tick, per-byte writable |
 
-**At 12 MHz:** PRESCALE 0 counts every 83.3 ns and COUNT wraps after about 358 s; PRESCALE 11 gives 1 us ticks.
+**At 50.14 MHz:** PRESCALE 0 counts every 19.94 ns and COUNT wraps after about 85.7 s; PRESCALE 50142 gives 1 ms ticks (+3 ppm). 1 us is not a whole number of clocks: PRESCALE 49 gives 0.997 us. (At 12 MHz: 83.3 ns, 358 s, PRESCALE 11 = 1 us.)
 
 **Interrupts:** MATCH is the planned interrupt source once traps exist; until then software polls STATUS.
 

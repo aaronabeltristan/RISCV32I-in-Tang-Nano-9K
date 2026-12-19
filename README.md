@@ -1,8 +1,8 @@
 # RV32I SoC on the Tang Nano 9K
 
-4-stage pipelined RV32I processor in SystemVerilog, built into a small SoC (memory-mapped GPIO, UART and timer) for the Sipeed Tang Nano 9K (Gowin GW1NR-LV9QN88PC6/I5). Pipeline: IF | ID | EX | MEM, with forwarding, a 1-cycle load-use stall and a 2-cycle branch penalty. Fmax after place & route is **45.22 MHz**; the board clock is 12 MHz, generated from the 27 MHz crystal by the on-chip PLL.
+4-stage pipelined RV32I processor in SystemVerilog, built into a small SoC (memory-mapped GPIO, UART and timer) for the Sipeed Tang Nano 9K (Gowin GW1NR-LV9QN88PC6/I5). Pipeline: IF | ID | EX | MEM, with forwarding, a 1-cycle load-use stall and a 2-cycle branch penalty. The board clock is **50.14 MHz** (27 MHz crystal x 13 / 7 through the on-chip PLL). Place & route reaches **52.76 MHz** (worst case), and the official tests run at **1.17 cycles per instruction**: about **43 million instructions per second**, 3.6x the single-cycle v1 on the board.
 
-**Version:** v2.0 checkpoint (pipelined, RTL simulations pass, not yet tested on the board). The single-cycle v1 ran on the board and is tagged `v1.0.1-single-cycle`; every change since then is listed in [CHANGELOG.md](CHANGELOG.md).
+**Version:** v2.1 in progress (pipelined, RTL simulations pass, timing closed at 50.14 MHz; the 50.14 MHz build is not yet tested on the board). The single-cycle v1 ran on the board and is tagged `v1.0.1-single-cycle`; every change since then is listed in [CHANGELOG.md](CHANGELOG.md).
 
 **v1 on the board:** `program/program5` computes the Fibonacci sequence F(0)-F(47) and prints it over the **UART** (115200 baud, 8N1) to a PC terminal through the board's USB serial port, one line every 250 ms, with LED0 toggling on each line.
 
@@ -34,9 +34,9 @@ A browser simulator was also developed with Vite and TypeScript: [RISCV32I Simul
 | Load/store | `rtl/lsu/` | [lsu.md](docs/md/lsu.md) | Done for aligned accesses: store unit in EX, load unit in MEM |
 | Memories | `rtl/memory/` | [memory.md](docs/md/memory.md) | Done: instruction memory 4 KB and data memory 1 KB, both block RAM with a synchronous read |
 | Bus | `rtl/bus/` | [bus.md](docs/md/bus.md) | Done: decode in EX, registered I/O request, read data in MEM |
-| Peripherals | `rtl/periph/` | [periph.md](docs/md/periph.md) | Done: GPIO (32-bit, direction register), UART (8N1, 6 baud rates), timer (prescaler, compare) |
+| Peripherals | `rtl/periph/` | [periph.md](docs/md/periph.md) | Done: GPIO (32-bit, direction register), UART (8N1, 6 baud rates, 13-bit divider), timer (prescaler, compare) |
 | SoC | `rtl/soc/` | [soc.md](docs/md/soc.md) | Done: core, memories, bus, peripherals, reset synchroniser |
-| Board | `rtl/board/`, `constraints/` | [board.md](docs/md/board.md) | Done: PLL (12 MHz), pins and timing constraints; v2 meets 12 MHz with Fmax 45.22 MHz. v1 ran on the board |
+| Board | `rtl/board/`, `constraints/` | [board.md](docs/md/board.md) | Done: PLL (50.14 MHz), pins and timing constraints (over-constrained to 100 MHz); Fmax 52.76 MHz. v1 ran on the board |
 | Verification | `sim/`, `tests/`, `program/` | [verification.md](docs/md/verification.md) | Done: unit tests, core and SoC programs, self-checking core test (85 checks), official riscv-tests 40/40 |
 
 ## ISA coverage
@@ -76,7 +76,7 @@ A browser simulator was also developed with Vite and TypeScript: [RISCV32I Simul
 
 ```
 tang_nano_9k_top                 rtl/board/tang_nano_9k_top.sv
-|-- rPLL                         Gowin primitive: 27 MHz -> 12 MHz
+|-- rPLL                         Gowin primitive: 27 MHz -> 50.14 MHz
 |-- gpio_tristate                rtl/periph/gpio/gpio_tristate.sv   (7 pins)
 `-- rv32i_soc                    rtl/soc/rv32i_soc.sv
     |-- rst_synchronizer         rtl/soc/rst_synchronizer.sv
@@ -164,24 +164,37 @@ Unused select value `11` gives `'x` in every `mux3` (don't care).
 
 | Item | Detail |
 |---|---|
-| System clock | 12 MHz from the rPLL (27 MHz x 4 / 9) |
+| System clock | 50.14 MHz from the rPLL (27 MHz x 13 / 7 = 50.142857 MHz; 50 MHz exactly would need a PFD below the 3 MHz minimum) |
 | Rising edge | Everything: PC, pipeline registers, instruction and data memory reads, register file write, peripheral registers |
 | Reset | Button `rst_n` AND PLL lock -> `rst_synchronizer` (2 FF) -> synchronous active-high `rst` for the core and peripherals. Starts in reset after configuration |
 | Reset values | PC = 0; pipeline registers hold bubbles; bus strobes and selects 0; peripheral registers 0 (UART BAUD = 4); register file and memories are not cleared |
 
-Running the board faster than 12 MHz needs a new PLL setting, the `CLK_FREQ` parameter (UART baud table) and any program timing that assumes 12 MHz (for example the timer prescaler in program5).
+Changing the clock needs the three PLL settings and `CLK_FREQ` in `tang_nano_9k_top` (the UART baud table uses it), plus any program timing that assumes a clock: program5's timer prescaler still assumes 12 MHz, so at 50.14 MHz its lines come about 4.2x faster. The UART divider is 13 bits, enough for 9600 baud up to 78.6 MHz.
 
 ## Synthesis (GW1NR-9, top = tang_nano_9k_top, program5)
 
 | Resource | Used | Device | % |
 |---|---|---|---|
-| Logic | 2,273 (1,746 LUT, 335 ALU, 32 RAM16) | 8,640 | 26% |
-| Registers | 716 FF, 0 latches | 6,693 | 11% |
-| BSRAM | 5 (data memory 4, one per byte lane; instruction memory 1) | 26 | 19% |
-| Clock | 12 MHz (PLL output derived automatically) | - | - |
-| Fmax (after place & route, Place Option 2) | **45.22 MHz** | - | 3.8x the 12 MHz clock |
+| Logic | 2,283 (1,733 LUT, 358 ALU, 32 RAM16) | 8,640 | 27% |
+| Registers | 718 (709 logic FF, 9 I/O FF), 0 latches | 6,693 | 11% |
+| BSRAM | 5 (data memory 4, one per byte lane; instruction memory 1) | 26 | 20% |
+| Clock | 50.14 MHz from the PLL; timing constraint `clk_sys` = 100 MHz (deliberate over-constraint) | - | - |
+| Fmax (after place & route, Place Option 2) | **52.76 MHz** | - | Worst path about 18.96 ns of 19.94 ns: about 1 ns of slack; hold clean |
 
-The register file is forced into distributed RAM (`syn_ramstyle = "distributed_ram"`, 32 RAM16). The three slowest path groups (21-22 ns): the MEM load path into forwarding and write-back, the EX shift loop into forwarding, and the branch redirect into the flush and fetch address. Per-block breakdown: [soc.md](docs/md/soc.md). History of every step: [CHANGELOG.md](CHANGELOG.md).
+The register file is forced into distributed RAM (`syn_ramstyle = "distributed_ram"`, 32 RAM16). The slowest path groups (about 19-21 ns) are all in the core: the EX forwarding loop (ALU -> last 2:1 mux in ID -> pr_id_ex), decode / immediate -> operand select in ID, and the MEM result into the register file write. Their delays are within about 1 ns of each other, so no single path dominates.
+
+**Reading the timing report:** the `.sdc` declares the system clock as 100 MHz while the PLL makes 50.14 MHz. Setup slack and the red Fmax are measured against 100 MHz; a build is good for the board when **Actual Fmax >= 50.143 MHz** and **hold TNS = 0**. See [board.md](docs/md/board.md#timing-constraintstang_nano_9ksdc). Per-block breakdown: [soc.md](docs/md/soc.md). History of every step: [CHANGELOG.md](CHANGELOG.md).
+
+## Performance
+
+Speed is instructions per second, MHz / CPI, not MHz alone.
+
+| Version | Clock on the board | CPI | Million instructions per second |
+|---|---|---|---|
+| v1 single-cycle | 12 MHz (Fmax 17.40 MHz) | 1 | 12 (17.4 at its Fmax) |
+| **v2 pipeline** | **50.14 MHz** (Fmax 52.76 MHz) | **1.17** | **about 42.9** |
+
+CPI is measured on the 40 official tests (15,270 cycles for 12,998 instructions): branch and jump flushes and load-use stalls add 0.17 cycles per instruction on average. v2 is about 3.6x v1 as run on the board, and about 2.5x v1 even at v1's Fmax.
 
 ## Design history
 
@@ -198,6 +211,14 @@ The register file is forced into distributed RAM (`syn_ramstyle = "distributed_r
 | Max Fanout 24 / 8 | No gain | The long routes were distance between blocks, not fanout |
 | Forward only registered results | Rejected | About a third of instructions use EX forwarding; the stalls would cancel the clock gain |
 
+**Reaching 50 MHz (v2.1).** No RTL change was needed for the core; the clock and the constraint did the work.
+
+| Step | Effect | Lesson |
+|---|---|---|
+| PLL 12 -> 40.5 MHz, then 50.14 MHz | Fmax 45.22 -> 50.20 -> 54.33 MHz, same RTL | Gowin place & route is timing-driven: against 12 MHz (83 ns) every path passed with 60 ns to spare, so it did not optimise them. 45.22 MHz was a loose result, not the design's limit |
+| UART divider 12 -> 13 bits | 54.33 -> 47.33 MHz, failed 50.14 | No UART path failed. A netlist change gives the placer a new starting point and the core landed worse: Fmax is a range (about 47-54 MHz), not one number |
+| Over-constraint: `clk_sys` 100 MHz in the `.sdc` | 47.33 -> **52.76 MHz** (60 MHz gave 49.88) | A target well above reach made the placer work hardest on the core paths. The constraint no longer equals the real clock, so the report must be read against 50.143 MHz |
+
 Details and the full Fmax table: [CHANGELOG.md](CHANGELOG.md).
 
 ## Known limitations
@@ -208,7 +229,7 @@ Details and the full Fmax table: [CHANGELOG.md](CHANGELOG.md).
 | No CSRs, no interrupts | No trap handling; the timer MATCH flag and UART flags must be polled |
 | Misaligned loads/stores use the aligned location | Wrong bytes, silently (spec: support or exception) |
 | RAM 1 KB | Small programs only; global data and stack share it |
-| v2 not yet run on the board | Only RTL simulation so far |
+| The 50.14 MHz build not yet run on the board | Timing closed with about 1 ns of slack; the next RTL change can move Fmax by several MHz (fallback: 45.0 MHz = 27 x 5 / 3) |
 | No branch prediction | Every taken branch and jump costs 2 cycles |
 | Load-use stall compares rs1 and rs2 of every instruction | A few unnecessary stalls (0.03% of cycles on the official tests) |
 | 7 of 32 GPIO bits on pins | Raise `GPIO_PINS` in the board top and add `.cst` lines for more |

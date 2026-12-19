@@ -1,8 +1,52 @@
 # Changelog
 
-All notable changes to the RV32I SoC. Fmax figures are after place & route (Gowin, GW1NR-LV9 C6/I5, worst-case corner); the board clock is 12 MHz in every version.
+All notable changes to the RV32I SoC. Fmax figures are after place & route (Gowin, GW1NR-LV9 C6/I5, worst-case corner); the board clock was 12 MHz up to v2.0 and is 50.14 MHz from v2.1.
 
-## v2.0 (in progress, checkpoint 2026-12-19): 4-stage pipelined core
+## v2.1 (in progress, 2026-12-19): 50 MHz system clock
+
+The same 4-stage core now runs from a **50.14 MHz** clock instead of 12 MHz, with timing closed after place & route. No core RTL changed.
+
+**Result:** Fmax **52.76 MHz** against a 50.143 MHz clock (about 1 ns of slack, hold clean). At 1.17 cycles per instruction that is about **42.9 million instructions per second**, 3.6x the single-cycle v1 at its 12 MHz board clock.
+
+### Changed
+- `tang_nano_9k_top`: rPLL 27 MHz x 13 / 7 = 50.142857 MHz (`IDIV_SEL` 6, `FBDIV_SEL` 12, `ODIV_SEL` 16; PFD 3.857 MHz, VCO 802 MHz); `CLK_FREQ` = 50_142_857. 50 MHz exactly is not possible: 50/27 needs a divide by 27, a PFD of 1 MHz, below the 3 MHz minimum. A 40.5 MHz step (27 x 3 / 2) came first.
+- UART: `clks_per_bit` and the `uart_tx` / `uart_rx` counters widened from 12 to 13 bits (`baud_table`, `uart`, `uart_tx`, `uart_rx`). At 50.14 MHz, 9600 baud needs 5,223 clocks per bit; 12 bits (max 4,095) cut it to 1,127 with no warning, and a 12-bit counter would never reach 5,222, so TX and RX would hang. 13 bits cover 9600 baud up to 78.6 MHz. `uart_tb` passes (59 checks).
+- `tang_nano_9k.sdc`: `create_generated_clock clk_sys` on `u_pll/CLKOUT` at 100 MHz (27 x 100 / 27), a deliberate over-constraint (see below).
+
+### Added
+- `load_fpga.ps1`: loads the bitstream with openFPGALoader (SRAM, `-Flash`, `-Detect`); finds openFPGALoader on PATH or in `C:\oss-cad-suite` and warns when RTL or constraints are newer than the bitstream.
+
+### Fmax with the faster clock
+
+| Build | Constraint | Fmax (MHz) | Result at 50.14 MHz |
+|---|---|---|---|
+| v2.0 RTL | 12 MHz | 45.22 | - |
+| v2.0 RTL | 40.5 MHz | 50.20 | - |
+| v2.0 RTL | 50.14 MHz | 54.33 | Pass |
+| + 13-bit UART | 50.14 MHz | 47.33 | Fail (-1.19 ns) |
+| + 13-bit UART | 60 MHz (`clk_sys`) | 49.88 | Fail |
+| + 13-bit UART | 100 MHz (`clk_sys`) | **52.76** | **Pass (about +1 ns)** |
+
+Lessons:
+- Gowin place & route is timing-driven and only works as hard as the constraint asks. Against 12 MHz every path passed with 60 ns to spare, so 45.22 MHz was a loose result, not the design's limit.
+- Fmax is a range, not one number. The 13-bit UART added two flip-flops and no failing path, yet the core paths came out 2.7 ns slower: any netlist change gives the placer a different starting point.
+- Over-constraining (100 MHz) gave the best result here; 60 MHz did not. With the over-constraint the report's slack and red Fmax are against 100 MHz: a build is good for the board when Actual Fmax >= 50.143 MHz and hold TNS = 0.
+
+### Resources (synthesis, board top, program5)
+
+| Resource | v2.0 checkpoint | v2.1 |
+|---|---|---|
+| Logic | 2,273 (1,746 LUT, 335 ALU, 32 RAM16) | 2,283 (1,733 LUT, 358 ALU, 32 RAM16) |
+| Registers | 716 | 718 (709 logic FF, 9 I/O FF) |
+| BSRAM | 5 | 5 |
+
+### Known gaps
+- The 50.14 MHz build has not been run on the board yet.
+- About 1 ns of slack: the next RTL change may drop Fmax below 50.14 MHz again (fallback 45.0 MHz = 27 x 5 / 3).
+- `program5` still sets PRESCALE for 12 MHz (11999); 1 ms ticks at 50.14 MHz need 50142.
+- Comments not yet updated: the `.sdc` header still says only the input clock is declared (it now also declares `clk_sys`), and the `rv32i_soc` header still describes a 12 MHz board clock.
+
+## v2.0 (checkpoint 2026-12-19): 4-stage pipelined core
 
 The single-cycle core became a 4-stage pipeline: **IF | pr_if_id | ID | pr_id_ex | EX | pr_ex_mem | MEM**. The ISA and the SoC interface are unchanged; the official riscv-tests still pass 40/40.
 
