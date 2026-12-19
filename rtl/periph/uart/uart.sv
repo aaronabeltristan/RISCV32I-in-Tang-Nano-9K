@@ -66,7 +66,7 @@ module uart #(
     logic [2:0]  reg_sel;
     logic [3:0]  baud_we;
     logic [31:0] baud_q;
-    logic [11:0] clks_per_bit;
+    logic [12:0] clks_per_bit;
     logic        tx_start, tx_busy;
     logic        rx_sync, rx_done;
     logic [7:0]  rx_byte, rx_data;

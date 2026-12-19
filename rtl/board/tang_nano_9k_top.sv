@@ -5,7 +5,7 @@
 // File   : rtl/board/tang_nano_9k_top.sv
 // -----------------------------------------------------------------------------
 // Board top for the Sipeed Tang Nano 9K (GW1NR-9C). The only module connected
-// to pins. Generates the 12 MHz system clock from the 27 MHz crystal with the
+// to pins. Generates the 50.14 MHz system clock from the 27 MHz crystal with the
 // Gowin rPLL and holds the SoC in reset until the PLL has locked.
 //
 // Parameters
@@ -22,10 +22,12 @@
 //   uart_rx   in     1   UART serial in
 //
 // Clock: rPLL, CLKOUT = 27 MHz x (FBDIV_SEL + 1) / (IDIV_SEL + 1)
-//                     = 27 MHz x 4 / 9 = 12 MHz
-//   PFD = 27 / 9 = 3 MHz        (device range 3 .. 400 MHz: at the minimum)
-//   VCO = 12 x 48 = 576 MHz     (device range 400 .. 1200 MHz)
-//   Confirm these with Gowin's IP Core Generator (rPLL, 27 MHz in, 12 MHz out).
+//                     = 27 MHz x 13 / 7 = 50.142857 MHz
+//   PFD = 27 / 7 = 3.857 MHz    (device range 3 .. 400 MHz)
+//   VCO = 50.14 x 16 = 802 MHz  (device range 400 .. 1200 MHz)
+//   Confirm these with Gowin's IP Core Generator (rPLL, 27 MHz in, 50 MHz out).
+//   50 MHz exactly is not possible: 50/27 needs IDIV / 27, PFD 1 MHz (< 3 MHz).
+//   Fallback if timing fails: IDIV_SEL 5, FBDIV_SEL 10 -> 27 x 11 / 6 = 49.5 MHz.
 //
 // Reset: rst_n AND pll_lock go to the SoC, whose rst_synchronizer makes it
 // synchronous. The SoC stays in reset while the button is pressed or the PLL
@@ -50,9 +52,9 @@ module tang_nano_9k_top #(
     input  logic        uart_rx
 );
 
-    localparam int CLK_FREQ = 12_000_000;   // must match the PLL output below
+    localparam int CLK_FREQ = 50_142_857;   // must match the PLL output below
 
-    // ---------- PLL: 27 MHz -> 12 MHz ----------
+    // ---------- PLL: 27 MHz -> 50.14 MHz ----------
     logic clk;                              // system clock
     logic pll_lock;                         // 1 = clk is stable
 
@@ -60,11 +62,11 @@ module tang_nano_9k_top #(
         .FCLKIN           ("27"),
         .DEVICE           ("GW1NR-9C"),
         .DYN_IDIV_SEL     ("false"),
-        .IDIV_SEL         (8),              // input divider:    / 9
+        .IDIV_SEL         (6),              // input divider:    / 7
         .DYN_FBDIV_SEL    ("false"),
-        .FBDIV_SEL        (3),              // feedback divider: x 4
+        .FBDIV_SEL        (12),             // feedback divider: x 13
         .DYN_ODIV_SEL     ("false"),
-        .ODIV_SEL         (48),             // VCO = 12 x 48 = 576 MHz
+        .ODIV_SEL         (16),             // VCO = 50.14 x 16 = 802 MHz
         .PSDA_SEL         ("0000"),
         .DYN_DA_EN        ("true"),
         .DUTYDA_SEL       ("1000"),

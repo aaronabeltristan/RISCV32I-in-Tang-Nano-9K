@@ -9,7 +9,7 @@
 // Ports
 //   clk           in   1   clock
 //   rst           in   1   synchronous reset, active high
-//   clks_per_bit  in  12   from baud_table (change only while idle)
+//   clks_per_bit  in  13   from baud_table (change only while idle)
 //   rx            in   1   serial line, already synchronised (sync_2ff)
 //   data          out  8   last received byte
 //   valid         out  1   1 for one clock when data holds a new byte
@@ -21,7 +21,7 @@
 module uart_rx (
     input  logic        clk,
     input  logic        rst,
-    input  logic [11:0] clks_per_bit,
+    input  logic [12:0] clks_per_bit,
     input  logic        rx,
     output logic [7:0]  data,
     output logic        valid
@@ -30,12 +30,12 @@ module uart_rx (
     typedef enum logic [1:0] {IDLE, START, DATA, STOP} state_t;
 
     state_t      state;
-    logic [11:0] clk_cnt;
+    logic [12:0] clk_cnt;
     logic [2:0]  bit_idx;
     logic [7:0]  shift;
     logic        bit_done, half_done;
 
-    assign bit_done  = (clk_cnt == clks_per_bit - 12'd1);
+    assign bit_done  = (clk_cnt == clks_per_bit - 13'd1);
     assign half_done = (clk_cnt == (clks_per_bit >> 1));
 
     always_ff @(posedge clk) begin
@@ -61,7 +61,7 @@ module uart_rx (
                         clk_cnt <= '0;
                         state   <= (rx == 1'b0) ? DATA : IDLE;  // glitch: back to idle
                     end else
-                        clk_cnt <= clk_cnt + 12'd1;
+                        clk_cnt <= clk_cnt + 13'd1;
                 end
 
                 DATA: begin                             // middle of each data bit
@@ -71,7 +71,7 @@ module uart_rx (
                         if (bit_idx == 3'd7) state <= STOP;
                         else                 bit_idx <= bit_idx + 3'd1;
                     end else
-                        clk_cnt <= clk_cnt + 12'd1;
+                        clk_cnt <= clk_cnt + 13'd1;
                 end
 
                 STOP: begin                             // middle of the stop bit
@@ -83,7 +83,7 @@ module uart_rx (
                             valid <= 1'b1;
                         end
                     end else
-                        clk_cnt <= clk_cnt + 12'd1;
+                        clk_cnt <= clk_cnt + 13'd1;
                 end
 
                 default: state <= IDLE;
