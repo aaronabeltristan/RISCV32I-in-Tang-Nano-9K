@@ -6,7 +6,10 @@
 // -----------------------------------------------------------------------------
 // rv32i_core with its instruction memory, reset synchroniser, data bus and
 // peripherals. The core's data port goes through bus_interconnect to the
-// slaves: data memory, GPIO, UART and timer.
+// slaves: data memory, GPIO, UART and timer. The core issues a data request
+// in EX and uses the answer in MEM: data memory is block RAM (registers the
+// request itself), and bus_interconnect registers the I/O request, so GPIO,
+// UART and timer get io_addr / io_wdata one cycle later (MEM).
 //
 // Parameters
 //   IMEM_FILE   hex file loaded into instruction memory ($readmemh); relative
@@ -28,7 +31,7 @@
 //
 // Memory map (bus_decoder; partial decode, regions alias)
 //   instruction memory  instruction_addr[11:2]         1K words, 4 KB, block RAM
-//   data memory         addr[31] = 0, addr[9:2]        256 words, 1 KB, shadow SRAM
+//   data memory         addr[31] = 0, addr[9:2]        256 words, 1 KB, block RAM
 //   GPIO                addr[31] = 1, addr[9:8] = 00   0x8000_0000
 //   UART                addr[31] = 1, addr[9:8] = 01   0x8000_0100
 //   timer               addr[31] = 1, addr[9:8] = 10   0x8000_0200
@@ -42,7 +45,7 @@
 // pins, so the board decides how many GPIO bits reach real pins.
 // =============================================================================
 module rv32i_soc #(
-    parameter     IMEM_FILE  = "../../program/program3.hex",
+    parameter     IMEM_FILE  = "../../program/program7.hex",
     parameter int DMEM_WORDS = 256,
     parameter int CLK_FREQ   = 12_000_000
 ) (
@@ -77,6 +80,8 @@ module rv32i_soc #(
     logic [3:0]  dmem_byte_en;
     logic        dmem_read;
     logic [31:0] dmem_rdata;
+    logic [31:0] io_addr;               // I/O request, registered by the bus (MEM stage)
+    logic [31:0] io_wdata;
 
     // ---------- slave side ----------
     logic        ram_sel,   gpio_sel,   uart_sel,   timer_sel;
@@ -104,7 +109,10 @@ module rv32i_soc #(
     );
 
     bus_interconnect u_bus (
+        .clk           (clk),
+        .rst           (rst_sync),
         .m_addr        (dmem_addr),
+        .m_wdata       (dmem_wdata),
         .m_byte_en     (dmem_byte_en),
         .m_re          (dmem_read),
         .m_rdata       (dmem_rdata),
@@ -113,6 +121,8 @@ module rv32i_soc #(
         .ram_byte_en   (ram_byte_en),
         .ram_re        (ram_re),
         .ram_rdata     (ram_rdata),
+        .io_addr       (io_addr),
+        .io_wdata      (io_wdata),
 
         .gpio_sel      (gpio_sel),
         .gpio_byte_en  (gpio_byte_en),
@@ -146,8 +156,8 @@ module rv32i_soc #(
         .clk      (clk),
         .rst      (rst_sync),
         .sel      (gpio_sel),
-        .addr     (dmem_addr),
-        .wdata    (dmem_wdata),
+        .addr     (io_addr),
+        .wdata    (io_wdata),
         .byte_en  (gpio_byte_en),
         .re       (gpio_re),
         .rdata    (gpio_rdata),
@@ -161,8 +171,8 @@ module rv32i_soc #(
         .clk     (clk),
         .rst     (rst_sync),
         .sel     (uart_sel),
-        .addr    (dmem_addr),
-        .wdata   (dmem_wdata),
+        .addr    (io_addr),
+        .wdata   (io_wdata),
         .byte_en (uart_byte_en),
         .re      (uart_re),
         .rdata   (uart_rdata),
@@ -175,8 +185,8 @@ module rv32i_soc #(
         .clk     (clk),
         .rst     (rst_sync),
         .sel     (timer_sel),
-        .addr    (dmem_addr),
-        .wdata   (dmem_wdata),
+        .addr    (io_addr),
+        .wdata   (io_wdata),
         .byte_en (timer_byte_en),
         .re      (timer_re),
         .rdata   (timer_rdata)

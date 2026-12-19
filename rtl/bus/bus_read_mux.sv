@@ -4,9 +4,10 @@
 // Module : bus_read_mux
 // File   : rtl/bus/bus_read_mux.sv
 // -----------------------------------------------------------------------------
-// Returns the read data of the selected slave to the core.
+// Returns the read data of the selected slave to the core (MEM).
 // One-hot AND-OR mux: each slave's data is masked by its select, then all are
-// ORed. Selects come from bus_decoder (at most one is 1).
+// ORed. The selects are the registered selects of the request (decoded in EX
+// by bus_decoder), so at most one is 1.
 //
 // Ports
 //   ram_sel      in   1   RAM selected
