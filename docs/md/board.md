@@ -1,6 +1,6 @@
 # Board: Sipeed Tang Nano 9K
 
-**Folders:** `rtl/board/`, `constraints/` | **Module:** `tang_nano_9k_top` | **Status:** Done: place & route meets 12 MHz; runs on the board
+**Folders:** `rtl/board/`, `constraints/` | **Module:** `tang_nano_9k_top` | **Status:** Done: place & route meets 12 MHz; v1 ran on the board, v2 not yet tested on it
 
 ![tang_nano_9k_top](../svg/board_diagram.svg)
 
@@ -78,8 +78,8 @@ Only the 27 MHz input is declared; the PLL output clocks are derived from it.
 
 | Result | Value |
 |---|---|
-| Fmax after place & route | **17.40 MHz** against the 12 MHz constraint |
-| Critical path | ~57.5 ns used of 83.3 ns available (full period) |
+| Fmax after place & route (v2, 4-stage pipeline, Place Option 2) | **45.22 MHz** against the 12 MHz constraint (worst path about 22.1 ns of 83.3 ns) |
+| v1 single-cycle | 17.40 MHz (~57.5 ns of 83.3 ns) |
 | Earlier falling-edge fetch | 8.74 MHz after place & route: failed 12 MHz (half-period path ~57 ns of 41.7 ns) |
 
 If routing seems to hang at Routing Phase 2, turn off Project -> Configuration -> Place & Route -> Route -> **Run Timing Driven**; the timing report still checks the result.
@@ -92,7 +92,7 @@ If routing seems to hang at Routing Phase 2, turn off Project -> Configuration -
 | Target | SRAM (lost at power-off; reload after each power cycle). Gowin advises against writing the on-chip flash through the board's USB-JTAG |
 | Gowin Programmer 1.9.11.02 | Found the cable and the device but hung at 0% during SRAM Program. A hung instance also keeps the USB-JTAG open ("Cable failed to open via the channel") until it is ended in Task Manager |
 
-## First hardware test
+## First hardware test (v1)
 
 `program/program5.hex` (Fibonacci): the UART prints F(0) to F(47) at 115200 baud, one line every 250 ms, repeating; LED0 toggles on every line. **Both worked on the first load.** This exercises the core, the rising-edge fetch, RAM, the UART TX, the timer, GPIO output, the PLL clock and the reset path on real hardware.
 
@@ -104,5 +104,7 @@ If routing seems to hang at Routing Phase 2, turn off Project -> Configuration -
 | Top module | `tang_nano_9k_top` |
 | Sources | All `rtl/**/*.sv` files linked in place (not copied), plus `constraints/tang_nano_9k.cst` and `.sdc` |
 | Language | SystemVerilog 2017 |
+| Synthesis options | Max Fanout 1000 (default; 24 and 8 were tried and gave no gain), RAM Style Auto (the register file sets its own `syn_ramstyle`) |
+| Place & Route options | Place Option 2 (best of the values tried: 37.58 -> 38.43 MHz before the last RTL change) |
 
 `rPLL` is a Gowin primitive, so Icarus cannot simulate `tang_nano_9k_top`; `rv32i_soc_tb` tests everything below it.

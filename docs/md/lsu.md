@@ -2,29 +2,23 @@
 
 **Folder:** `rtl/lsu/` | **Status:** Done for aligned accesses
 
-![lsu](../svg/lsu_diagram.svg)
+![load / store](../svg/lsu_diagram.svg)
 
-| Module | Role |
-|---|---|
-| `lsu` | Wrapper; the only boundary between the core and data memory |
-| `store_unit` | SB/SH/SW -> lane-placed write data and byte enables |
-| `load_unit` | LB/LH/LW/LBU/LHU -> selected bytes, sign- or zero-extended |
+| Module | Stage | Role |
+|---|---|---|
+| `store_unit` | EX | SB/SH/SW -> lane-placed write data and byte enables |
+| `load_unit` | MEM | LB/LH/LW/LBU/LHU -> selected bytes, sign- or zero-extended |
 
-## lsu
+v1 had an `lsu` wrapper around both. In the pipeline the two halves work in different stages (a store's request leaves EX; a load's data arrives in MEM), so the wrapper was removed and both sit directly in the core.
 
-| Port | Dir | Width | Side | Description |
-|---|---|---|---|---|
-| `mem_write` | in | 1 | core | Store (gated with `~rst` in the core) |
-| `funct3` | in | 3 | core | Size and signedness |
-| `addr` | in | 32 | core | Byte address (ALU result) |
-| `store_data` | in | 32 | core | rs2 |
-| `load_data` | out | 32 | core | Value for rd |
-| `mem_rdata` | in | 32 | memory | Word read |
-| `mem_addr` | out | 32 | memory | Byte address (passed through) |
-| `mem_wdata` | out | 32 | memory | Lane-placed write data |
-| `mem_byte_en` | out | 4 | memory | Lane write enables |
+## Data request (EX) and answer (MEM)
 
-The byte offset `addr[1:0]` is used only inside the LSU; the memory uses the word index.
+| Signal | Stage | Source |
+|---|---|---|
+| `dmem_addr` | EX | Address adder: rs1 + imm |
+| `dmem_wdata`, `dmem_byte_en` | EX | `store_unit` (`mem_write & ~rst`, `funct3 = ex_instruction[14:12]`, byte offset = address[1:0], store data = forwarded rs2) |
+| `dmem_read` | EX | `mem_read & ~rst` |
+| `dmem_rdata` | MEM | The word one cycle after the request; `load_unit` uses `funct3 = mem_instruction[14:12]` and byte offset `mem_alu_res[1:0]` (the ALU computes the same rs1 + imm for loads) |
 
 ## store_unit
 
@@ -49,7 +43,7 @@ The data is copied into every lane it could go to, and `byte_en` picks the lanes
 | 101 | LHU | addr_lo[1] ? [31:16] : [15:0] | zero |
 | other | - | - | `'x` |
 
-Example: byte 0xFD gives 0xFFFFFFFD with LB and 0x000000FD with LBU.
+Example: byte 0xFD gives 0xFFFFFFFD with LB and 0x000000FD with LBU. A load followed by an instruction that uses its result stalls one cycle; the value is then forwarded from MEM.
 
 ## Not implemented
 

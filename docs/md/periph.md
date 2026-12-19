@@ -2,17 +2,17 @@
 
 **Folder:** `rtl/periph/` | **Status:** Done: GPIO, UART and timer verified with unit testbenches
 
-All three use the same slave interface and the same conventions:
+All three use the same slave interface and the same conventions. The peripherals themselves did not change in v2: bus_interconnect registers the request from the core's EX stage, so a peripheral sees each access (write, read, read side effect) in the core's MEM stage.
 
 | Port | Dir | Width | Meaning |
 |---|---|---|---|
 | `clk`, `rst` | in | 1 | Clock, synchronous active-high reset |
-| `sel` | in | 1 | Peripheral selected (from bus_interconnect) |
-| `addr` | in | 32 | Byte address; only addr[4:2] (register select) is used |
-| `wdata` | in | 32 | Write data, already placed in its byte lanes by the store unit |
+| `sel` | in | 1 | Peripheral selected (registered select from bus_interconnect) |
+| `addr` | in | 32 | Byte address (`io_addr`, registered); only addr[4:2] (register select) is used |
+| `wdata` | in | 32 | Write data (`io_wdata`, registered), already placed in its byte lanes by the store unit |
 | `byte_en` | in | 4 | Gated byte-lane write enables |
 | `re` | in | 1 | Gated read strobe |
-| `rdata` | out | 32 | Read data (combinational, same cycle) |
+| `rdata` | out | 32 | Read data (combinational on `addr`) |
 
 | Convention | Rule |
 |---|---|

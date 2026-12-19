@@ -1,12 +1,14 @@
 # RV32I SoC on the Tang Nano 9K
 
-Single-cycle RV32I processor in SystemVerilog, built into a small SoC (memory-mapped GPIO, UART and timer on a simple bus) for the Sipeed Tang Nano 9K (Gowin GW1NR-LV9QN88PC6/I5). Every instruction completes in one clock cycle; the system clock is 12 MHz, generated from the 27 MHz crystal by the on-chip PLL.
+4-stage pipelined RV32I processor in SystemVerilog, built into a small SoC (memory-mapped GPIO, UART and timer) for the Sipeed Tang Nano 9K (Gowin GW1NR-LV9QN88PC6/I5). Pipeline: IF | ID | EX | MEM, with forwarding, a 1-cycle load-use stall and a 2-cycle branch penalty. Fmax after place & route is **45.22 MHz**; the board clock is 12 MHz, generated from the 27 MHz crystal by the on-chip PLL.
 
-**Runs on the board:** `program/program5` computes the Fibonacci sequence F(0)-F(47) and prints it over the **UART** (115200 baud, 8N1) to a PC terminal through the board's USB serial port, one line every 250 ms, with LED0 toggling on each line.
+**Version:** v2.0 checkpoint (pipelined, RTL simulations pass, not yet tested on the board). The single-cycle v1 ran on the board and is tagged `v1.0.1-single-cycle`; every change since then is listed in [CHANGELOG.md](CHANGELOG.md).
+
+**v1 on the board:** `program/program5` computes the Fibonacci sequence F(0)-F(47) and prints it over the **UART** (115200 baud, 8N1) to a PC terminal through the board's USB serial port, one line every 250 ms, with LED0 toggling on each line.
 
 The documentation in `docs/` covers what is implemented in `rtl/`, section by section: one page per part in `docs/md/`, with its diagram in `docs/svg/`.
 
-Simulator for the RISCV32I was also developed using Vite and TypeScript in which can be accessed through this link: [RISCV32I - Single Cycle Simulator](https://aaronabeltristan.github.io/RISCV32I-in-Tang-Nano-9K/app/).
+A browser simulator was also developed with Vite and TypeScript: [RISCV32I Simulator](https://aaronabeltristan.github.io/RISCV32I-in-Tang-Nano-9K/app/). Its model is still the single-cycle v1.
 
 ## Diagrams
 
@@ -14,26 +16,28 @@ Simulator for the RISCV32I was also developed using Vite and TypeScript in which
 
 ![RV32I SoC on the Tang Nano 9K](docs/svg/rv32i_soc_diagram.svg)
 
-**Inside the core** (`docs/svg/rv32i_core_block_diagram.svg`): datapath and control unit, with the mux select codes and the data bus port.
+**Core, stage by stage** (`docs/svg/rv32i_core_block_diagram.svg`): the four stages, the pipeline registers and the hazard unit.
 
-![RV32I single-cycle core](docs/svg/rv32i_core_block_diagram.svg)
+![RV32I 4-stage core, overview](docs/svg/rv32i_core_block_diagram.svg)
 
-**Bus** (`docs/svg/bus_interconnect_diagram.svg`): see [bus.md](docs/md/bus.md).
+**Core, every signal** (`docs/svg/rv32i_core_pipeline_diagram.svg`): datapath, control, forwarding, flushes and the memory interfaces.
+
+![RV32I 4-stage core, detail](docs/svg/rv32i_core_pipeline_diagram.svg)
 
 ## Implementation status
 
 | Section | Folder | Document | Status |
 |---|---|---|---|
-| Core | `rtl/core/` | [core.md](docs/md/core.md) | Done: datapath and control wired, reset gating, read strobe |
-| Control unit | `rtl/control_unit/` | [control_unit.md](docs/md/control_unit.md) | Done: all RV32I opcodes decoded |
-| Datapath | `rtl/datapath/` | [datapath.md](docs/md/datapath.md) | Done: PC, adders, muxes, JALR mask, immediates, register file, ALU |
-| Load/store unit | `rtl/lsu/` | [lsu.md](docs/md/lsu.md) | Done for aligned accesses |
-| Memories | `rtl/memory/` | [memory.md](docs/md/memory.md) | Done: Instruction memory 4 KB (block RAM, or LUT ROM for small programs), data memory 1 KB (shadow SRAM) |
-| Bus | `rtl/bus/` | [bus.md](docs/md/bus.md) | Done: Decoder, per-slave gating, read mux |
+| Core | `rtl/core/`, `rtl/hazard/` | [core.md](docs/md/core.md) | Done: 4-stage pipeline, forwarding, load-use stall, flushes |
+| Control unit | `rtl/control_unit/` | [control_unit.md](docs/md/control_unit.md) | Done: all RV32I opcodes decoded once, in ID |
+| Datapath | `rtl/datapath/` | [datapath.md](docs/md/datapath.md) | Done: PC, adders, pipeline registers, operand select, register file, ALU, branch comparator |
+| Load/store | `rtl/lsu/` | [lsu.md](docs/md/lsu.md) | Done for aligned accesses: store unit in EX, load unit in MEM |
+| Memories | `rtl/memory/` | [memory.md](docs/md/memory.md) | Done: instruction memory 4 KB and data memory 1 KB, both block RAM with a synchronous read |
+| Bus | `rtl/bus/` | [bus.md](docs/md/bus.md) | Done: decode in EX, registered I/O request, read data in MEM |
 | Peripherals | `rtl/periph/` | [periph.md](docs/md/periph.md) | Done: GPIO (32-bit, direction register), UART (8N1, 6 baud rates), timer (prescaler, compare) |
-| SoC | `rtl/soc/` | [soc.md](docs/md/soc.md) | Done: Core, memories, bus, peripherals, reset synchroniser |
-| Board | `rtl/board/`, `constraints/` | [board.md](docs/md/board.md) | Done: PLL (12 MHz), pins and timing constraints; place & route meets 12 MHz (17.40 MHz); runs on the board: program5 prints the Fibonacci sequence over UART, LED0 toggles |
-| Verification | `sim/`, `tests/`, `program/` | [verification.md](docs/md/verification.md) | Done: Unit tests for every block, SoC programs (RAM, control flow, GPIO, timer, UART), official riscv-tests 40/40 |
+| SoC | `rtl/soc/` | [soc.md](docs/md/soc.md) | Done: core, memories, bus, peripherals, reset synchroniser |
+| Board | `rtl/board/`, `constraints/` | [board.md](docs/md/board.md) | Done: PLL (12 MHz), pins and timing constraints; v2 meets 12 MHz with Fmax 45.22 MHz. v1 ran on the board |
+| Verification | `sim/`, `tests/`, `program/` | [verification.md](docs/md/verification.md) | Done: unit tests, core and SoC programs, self-checking core test (85 checks), official riscv-tests 40/40 |
 
 ## ISA coverage
 
@@ -52,6 +56,22 @@ Simulator for the RISCV32I was also developed using Vite and TypeScript in which
 
 37 of 40 RV32I instructions fully implemented, FENCE correctly as a no-op, ECALL and EBREAK pending.
 
+## Pipeline
+
+| Stage | Does | Hazard handling |
+|---|---|---|
+| IF | PC, PC + 4, PC mux; instruction memory reads the next PC on the rising edge | Holds on a load-use stall |
+| ID | Decode once (control_unit + alu_ctrl), immediate, register file read, forwarding, ALU operand select | Takes EX / MEM results through forwarding; flushed on a redirect |
+| EX | ALU, address adder (rs1 + imm), branch comparator + branch_logic, PC + imm, PC + 4, store unit; issues the data request | Resolves branches and jumps (2-cycle penalty) |
+| MEM | Data memory / I/O answer, load unit, result mux, register write | Its result is forwarded to ID |
+
+| Case | Cost |
+|---|---|
+| Dependent instruction right after an ALU instruction | None (forwarded from EX) |
+| Dependent instruction right after a load | 1 stall cycle |
+| Taken branch, JAL, JALR | 2 cycles (two wrong-path instructions flushed) |
+| Official tests, measured | 15,270 cycles for 12,998 instructions (1.17 cycles per instruction) |
+
 ## Module hierarchy
 
 ```
@@ -61,26 +81,38 @@ tang_nano_9k_top                 rtl/board/tang_nano_9k_top.sv
 `-- rv32i_soc                    rtl/soc/rv32i_soc.sv
     |-- rst_synchronizer         rtl/soc/rst_synchronizer.sv
     |-- rv32i_core               rtl/core/rv32i_core.sv
-    |   |-- control_unit         rtl/control_unit/control_unit.sv
-    |   |   |-- controller       rtl/control_unit/controller.sv
-    |   |   |-- alu_decoder      rtl/control_unit/alu_decoder.sv
-    |   |   `-- branch_logic     rtl/control_unit/branch_logic.sv
-    |   |-- program_counter      rtl/datapath/program_counter.sv
-    |   |-- pc_adder   x2        rtl/datapath/pc_adder.sv        (PC + 4, PC + imm)
-    |   |-- jalr_mask            rtl/datapath/jalr_mask.sv
-    |   |-- mux3       x3        rtl/datapath/mux3.sv            (PC, A, result)
-    |   |-- mux2                 rtl/datapath/mux2.sv            (B)
-    |   |-- imm_generator        rtl/datapath/imm_generator.sv
-    |   |-- regfile              rtl/datapath/regfile.sv
-    |   |-- alu                  rtl/datapath/alu.sv
-    |   `-- lsu                  rtl/lsu/lsu.sv
-    |       |-- store_unit       rtl/lsu/store_unit.sv
-    |       `-- load_unit        rtl/lsu/load_unit.sv
+    |   |-- IF
+    |   |   |-- program_counter  rtl/datapath/program_counter.sv
+    |   |   |-- pc_adder         rtl/datapath/pc_adder.sv        (PC + 4)
+    |   |   |-- mux3             rtl/datapath/mux3.sv            (PC mux)
+    |   |   `-- mux2             rtl/datapath/mux2.sv            (fetch address during a stall)
+    |   |-- pr_if_id             rtl/datapath/pr_if_id.sv
+    |   |-- ID
+    |   |   |-- control_unit     rtl/control_unit/control_unit.sv
+    |   |   |   |-- controller   rtl/control_unit/controller.sv
+    |   |   |   |-- alu_decoder  rtl/control_unit/alu_decoder.sv
+    |   |   |   `-- alu_ctrl     rtl/control_unit/alu_ctrl.sv
+    |   |   |-- imm_generator    rtl/datapath/imm_generator.sv
+    |   |   |-- regfile          rtl/datapath/regfile.sv
+    |   |   `-- mux2 x9, mux3    forwarding + operand select
+    |   |-- pr_id_ex             rtl/datapath/pr_id_ex.sv
+    |   |-- EX
+    |   |   |-- alu              rtl/datapath/alu.sv
+    |   |   |-- branch_comparator rtl/datapath/branch_comparator.sv
+    |   |   |-- branch_logic     rtl/control_unit/branch_logic.sv
+    |   |   |-- pc_adder x3      rtl/datapath/pc_adder.sv        (PC + imm, PC + 4, rs1 + imm)
+    |   |   |-- jalr_mask        rtl/datapath/jalr_mask.sv
+    |   |   `-- store_unit       rtl/lsu/store_unit.sv
+    |   |-- pr_ex_mem            rtl/datapath/pr_ex_mem.sv
+    |   |-- MEM
+    |   |   |-- load_unit        rtl/lsu/load_unit.sv
+    |   |   `-- mux3             rtl/datapath/mux3.sv            (result mux)
+    |   `-- hazard_unit          rtl/hazard/hazard_unit.sv
     |-- instruction_memory       rtl/memory/instruction_memory.sv
     |-- bus_interconnect         rtl/bus/bus_interconnect.sv
-    |   |-- bus_decoder          rtl/bus/bus_decoder.sv
+    |   |-- bus_decoder          rtl/bus/bus_decoder.sv          (in EX)
     |   |-- bus_gate   x4        rtl/bus/bus_gate.sv
-    |   `-- bus_read_mux         rtl/bus/bus_read_mux.sv
+    |   `-- bus_read_mux         rtl/bus/bus_read_mux.sv         (in MEM)
     |-- data_memory              rtl/memory/data_memory.sv
     |-- gpio                     rtl/periph/gpio/gpio.sv
     |-- uart                     rtl/periph/uart/uart.sv
@@ -94,6 +126,8 @@ tang_nano_9k_top                 rtl/board/tang_nano_9k_top.sv
 shared by the peripherals:  byte_reg (rtl/periph/common/byte_reg.sv), sync_2ff (rtl/periph/common/sync_2ff.sv)
 ```
 
+The stage groups (IF, ID, EX, MEM) are comments in `rv32i_core`, not modules.
+
 ## Memory map
 
 | Region | Address | Decoded by | Size / registers |
@@ -105,21 +139,23 @@ shared by the peripherals:  byte_reg (rtl/periph/common/byte_reg.sv), sync_2ff (
 | Timer | `0x8000_0200` | addr[31] = 1, addr[9:8] = 10 | CTRL, COUNT, CMP, STATUS, PRESCALE |
 | Unmapped | `0x8000_0300` | addr[31] = 1, addr[9:8] = 11 | Reads 0, writes ignored |
 
-Partial decoding: only addr[31], addr[9:8] and the register bits addr[4:2] are compared, so regions alias. Every address with bit 31 set is I/O; for example GPIO is also at `0xFFFF_F800`, reachable in one instruction as `-2048(x0)`. Register details: [periph.md](docs/md/periph.md).
+Partial decoding: only addr[31], addr[9:8] and the register bits addr[4:2] are compared, so regions alias. Every address with bit 31 set is I/O; for example GPIO is also at `0xFFFF_F800`, reachable in one instruction as `-2048(x0)`. A load or store issues its request in EX; RAM and I/O both answer in MEM. Register details: [periph.md](docs/md/periph.md).
 
 ## Shared encodings
 
-Defined as `localparam`s in more than one file; they must stay identical.
+Defined as `localparam`s or bit positions in more than one file; they must stay identical.
 
 | Signal | Width | Encoding | Defined in |
 |---|---|---|---|
-| `a_sel` | 2 | 00 = 0, 01 = rdata1, 10 = PC, 11 unused | controller, rv32i_core (A mux) |
-| `alu_src` | 1 | 0 = rdata2, 1 = imm | controller, rv32i_core (B mux) |
+| `a_sel` | 2 | 00 = 0, 01 = rs1, 10 = PC, 11 unused | controller, rv32i_core (operand select in ID) |
+| `alu_src` | 1 | 0 = rs2, 1 = imm | controller, rv32i_core (operand select in ID) |
 | `imm_src` | 3 | 000 I, 001 S, 010 B, 011 J, 100 U | controller, imm_generator |
 | `alu_kind` | 2 | 00 ADD, 01 branch compare, 10 decode funct3, 11 unused | controller, alu_decoder |
-| `alu_op` | 4 | 0000 ADD, 0001 SUB, 0010 AND, 0011 OR, 0100 XOR, 0101 SLT, 0110 SLTU, 0111 SLL, 1000 SRL, 1001 SRA | alu_decoder, alu |
-| `result_src` | 2 | 00 ALU, 01 load data, 10 PC + 4 | controller, rv32i_core (result mux) |
-| `pc_src` | 2 | 00 PC + 4, 01 PC + imm, 10 JALR target | branch_logic, rv32i_core (PC mux) |
+| `alu_op` | 4 | 0000 ADD, 0001 SUB, 0010 AND, 0011 OR, 0100 XOR, 0101 SLT, 0110 SLTU, 0111 SLL, 1000 SRL, 1001 SRA | alu_decoder, alu_ctrl |
+| `alu_ctl` | 10 | [4:0] one-hot ARITH / LOGIC / CMP / SLL / SR, [5] SUB, [7:6] logic op, [8] unsigned, [9] SRA | alu_ctrl, alu |
+| `result_src` | 2 | 00 ALU, 01 load data, 10 PC + 4 | controller, rv32i_core (result mux in MEM) |
+| `pc_src` | 2 | 00 PC + 4, 01 PC + imm, 10 JALR target | branch_logic, rv32i_core (PC mux), hazard_unit |
+| `id_fwd_a`, `id_fwd_b` | 2 | 00 register file, 01 EX result, 10 MEM result | hazard_unit, rv32i_core |
 | Memory map | - | addr[31], addr[9:8] | bus_decoder only |
 
 Unused select value `11` gives `'x` in every `mux3` (don't care).
@@ -129,32 +165,40 @@ Unused select value `11` gives `'x` in every `mux3` (don't care).
 | Item | Detail |
 |---|---|
 | System clock | 12 MHz from the rPLL (27 MHz x 4 / 9) |
-| Rising edge | Everything: PC, instruction memory read (address = next PC), register file, data memory, all peripheral registers. Every path has the **full period** |
+| Rising edge | Everything: PC, pipeline registers, instruction and data memory reads, register file write, peripheral registers |
 | Reset | Button `rst_n` AND PLL lock -> `rst_synchronizer` (2 FF) -> synchronous active-high `rst` for the core and peripherals. Starts in reset after configuration |
-| Reset values | PC = 0; peripheral registers 0 (UART BAUD = 4); register file and memories are not cleared |
+| Reset values | PC = 0; pipeline registers hold bubbles; bus strobes and selects 0; peripheral registers 0 (UART BAUD = 4); register file and memories are not cleared |
+
+Running the board faster than 12 MHz needs a new PLL setting, the `CLK_FREQ` parameter (UART baud table) and any program timing that assumes 12 MHz (for example the timer prescaler in program5).
 
 ## Synthesis (GW1NR-9, top = tang_nano_9k_top, program5)
 
 | Resource | Used | Device | % |
 |---|---|---|---|
-| Logic | 3,085 (2,159 LUT, 158 ALU, 128 RAM16) | 8,640 | 36% |
-| Registers | 348 FF, 0 latches | 6,693 | 6% |
-| BSRAM | 2 (register file, one copy per read port) | 26 | 8% |
+| Logic | 2,273 (1,746 LUT, 335 ALU, 32 RAM16) | 8,640 | 26% |
+| Registers | 716 FF, 0 latches | 6,693 | 11% |
+| BSRAM | 5 (data memory 4, one per byte lane; instruction memory 1) | 26 | 19% |
 | Clock | 12 MHz (PLL output derived automatically) | - | - |
-| Fmax (after place & route) | **17.40 MHz** | - | meets 12 MHz with ~45% margin |
+| Fmax (after place & route, Place Option 2) | **45.22 MHz** | - | 3.8x the 12 MHz clock |
 
-The figures depend on the program: Gowin treats the instruction memory as a ROM and optimises the logic around its contents. Compared with the falling-edge build (program3: 2,990 logic, 398 FF, 144 RAM16): 50 fewer FF and 16 fewer RAM16, about 190 more LUT. Critical paths (full period): a load (instruction memory -> register file -> ALU address -> data memory -> result mux -> register file) and a branch (instruction memory -> register file -> ALU compare -> branch logic -> PC mux -> instruction memory address). Per-block breakdown: [soc.md](docs/md/soc.md).
+The register file is forced into distributed RAM (`syn_ramstyle = "distributed_ram"`, 32 RAM16). The three slowest path groups (21-22 ns): the MEM load path into forwarding and write-back, the EX shift loop into forwarding, and the branch redirect into the flush and fetch address. Per-block breakdown: [soc.md](docs/md/soc.md). History of every step: [CHANGELOG.md](CHANGELOG.md).
 
-## Design history: instruction fetch
+## Design history
 
-Block RAM reads only on a clock edge, so a single-cycle core must decide when, within the cycle, the instruction arrives.
+**Instruction fetch (v1).** Block RAM reads only on a clock edge. The first version read on the falling edge with address = PC, leaving the datapath half a cycle: 8.74 MHz after place & route, below 12 MHz. Reading on the rising edge with the **next PC** as address gives the full cycle: 17.40 MHz. The pipeline keeps this fetch scheme and adds a hold (the current PC is re-read during a stall).
 
-| Version | Fetch | Result |
+**Pipelining (v2).** The pipeline was built one register at a time, measuring Fmax after each step. The main lessons:
+
+| Step | Effect | Lesson |
 |---|---|---|
-| 1 (tried, replaced) | Falling edge, address = PC. The PC changes at the rising edge, the instruction appears at the falling edge, and the datapath gets only the **second half** of the cycle | Synthesis estimate 14.45 MHz, but after place & route **8.74 MHz**: below the 12 MHz target. Routing delay pushed the half-period load path to about 57 ns against 41.7 ns available |
-| 2 (current) | Rising edge, address = **next PC** (PC mux output, 0 during reset). The PC register and the memory capture the same address on the same edge, so the instruction for the new PC is ready a clock-to-output delay after the edge | The datapath gets the **full** period. After place & route: **17.40 MHz**, +45% margin at 12 MHz |
+| Decode in ID, controls carried in pr_id_ex | 17.50 -> 19.18 MHz | Carrying the instruction and decoding in EX keeps the decoder on the EX path |
+| pr_ex_mem with synchronous data memory | -> 26.59 MHz | The load path (address -> RAM -> load unit) left EX |
+| Register file forced to distributed RAM | 31.17 -> 35.59 MHz | Gowin had silently turned the async-read register file into block RAM and retimed it into EX |
+| ALU operand select moved into ID, ordered by arrival time | 38.43 -> 45.22 MHz | The forwarding loop is the limit; the latest signal (EX result) must pass the fewest levels |
+| Max Fanout 24 / 8 | No gain | The long routes were distance between blocks, not fanout |
+| Forward only registered results | Rejected | About a third of instructions use EX forwarding; the stalls would cancel the clock gain |
 
-Same logic depth, double the time: that is the whole gain. The instruction is still for the current PC in every cycle, so the ISA behaviour and all cycle counts (official tests included) are unchanged. Cost: the core needs a second instruction-port output (`instruction_addr`), and a pipelined core with stalls will need a hold on the memory read.
+Details and the full Fmax table: [CHANGELOG.md](CHANGELOG.md).
 
 ## Known limitations
 
@@ -164,7 +208,9 @@ Same logic depth, double the time: that is the whole gain. The instruction is st
 | No CSRs, no interrupts | No trap handling; the timer MATCH flag and UART flags must be polled |
 | Misaligned loads/stores use the aligned location | Wrong bytes, silently (spec: support or exception) |
 | RAM 1 KB | Small programs only; global data and stack share it |
-| One instruction per clock | Fmax is set by the longest instruction (a load); a pipeline would raise it |
+| v2 not yet run on the board | Only RTL simulation so far |
+| No branch prediction | Every taken branch and jump costs 2 cycles |
+| Load-use stall compares rs1 and rs2 of every instruction | A few unnecessary stalls (0.03% of cycles on the official tests) |
 | 7 of 32 GPIO bits on pins | Raise `GPIO_PINS` in the board top and add `.cst` lines for more |
 
 ## Simulation commands (from the project folder)
@@ -172,13 +218,13 @@ Same logic depth, double the time: that is the whole gain. The instruction is st
 | Command | Runs |
 |---|---|
 | `.\run_sim.ps1 <module>_tb` | One unit testbench |
-| `.\run_sim.ps1 rv32i_core_tb` | Core program test; `TEST = 1/2/3` in the testbench |
+| `.\run_sim.ps1 rv32i_core_tb` | Core program test; `TEST = 1/2/3/6/7` in the testbench (7 = program7, 85 checks) |
 | `.\run_sim.ps1 rv32i_soc_tb` | SoC program test; `TEST = 2/3/4` in the testbench |
 | `.\tests\official\run_official.ps1` | All 40 official tests |
 | add `-Waves` | Open GTKWave |
 
 ## References
 
-1. S. L. Harris and D. Harris, *Digital Design and Computer Architecture, RISC-V Edition*. Morgan Kaufmann, 2021. ISBN 978-0-12-820064-3. Single-cycle RISC-V microarchitecture: datapath, main decoder and ALU decoder.
-2. D. A. Patterson and J. L. Hennessy, *Computer Organization and Design RISC-V Edition: The Hardware Software Interface*, 2nd ed. Morgan Kaufmann, 2020. ISBN 978-0-12-820331-6. RISC-V processor datapath and control.
+1. S. L. Harris and D. Harris, *Digital Design and Computer Architecture, RISC-V Edition*. Morgan Kaufmann, 2021. ISBN 978-0-12-820064-3. Single-cycle and pipelined RISC-V microarchitecture: datapath, decoders, hazard unit.
+2. D. A. Patterson and J. L. Hennessy, *Computer Organization and Design RISC-V Edition: The Hardware Software Interface*, 2nd ed. Morgan Kaufmann, 2020. ISBN 978-0-12-820331-6. RISC-V processor datapath, control and pipelining.
 3. RISC-V Software Source, *riscv-tests*, commit 61d7d48. https://github.com/riscv-software-src/riscv-tests. Official rv32ui tests used in `tests/official/` (40/40 pass).
