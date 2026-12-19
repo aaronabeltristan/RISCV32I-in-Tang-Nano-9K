@@ -1,72 +1,148 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560"><defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker><linearGradient id="g_pin" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient><linearGradient id="g_comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2CC"/><stop offset="1" stop-color="#FFD966"/></linearGradient><linearGradient id="g_seq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D5E8D4"/><stop offset="1" stop-color="#97D077"/></linearGradient><linearGradient id="g_cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8CECC"/><stop offset="1" stop-color="#EA6B66"/></linearGradient><linearGradient id="g_mem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DAE8FC"/><stop offset="1" stop-color="#7EA6E0"/></linearGradient><linearGradient id="g_clk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6CC"/><stop offset="1" stop-color="#FFB570"/></linearGradient></defs><rect width="1000" height="560" fill="#fff"/>
-<rect x="10" y="10" width="980" height="540" fill="none" stroke="#000" stroke-width="1.5"/>
-<text x="30" y="40" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">bus_interconnect</text>
-<text x="32" y="60" font-family="Helvetica" font-size="11" fill="#444" text-anchor="start">Simple zero-wait bus: one access per clock, no handshake. addr and wdata go from the core to every slave directly.</text>
-<rect x="30" y="200" width="150" height="120" rx="7" fill="url(#g_cu)" stroke="#B85450" stroke-width="1.5"/>
-<text x="105.0" y="253.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">rv32i_core</text>
-<text x="105.0" y="268.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">bus master</text>
-<text x="105.0" y="279.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">dmem_* ports</text>
-<polyline points="36,320 41,313 46,320" fill="none" stroke="#B85450" stroke-width="1.3"/>
-<rect x="230" y="90" width="360" height="400" rx="10" fill="none" stroke="#6C8EBF" stroke-width="1.3" stroke-dasharray="4 3"/>
-<text x="244" y="110" font-family="Helvetica" font-size="11" fill="#6C8EBF" text-anchor="start" font-weight="bold">bus_interconnect</text>
-<rect x="260" y="130" width="200" height="70" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
-<text x="360.0" y="158.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">bus_decoder</text>
-<text x="360.0" y="173.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">addr[31], addr[9:8]</text>
-<text x="360.0" y="184.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-> one-hot select (memory map)</text>
-<rect x="260" y="250" width="200" height="70" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
-<text x="360.0" y="278.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">bus_gate x 4</text>
-<text x="360.0" y="293.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">byte_en &amp; sel, re &amp; sel</text>
-<text x="360.0" y="304.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">one per slave</text>
-<rect x="260" y="370" width="200" height="70" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
-<text x="360.0" y="398.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">bus_read_mux</text>
-<text x="360.0" y="413.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">one-hot AND-OR</text>
-<text x="360.0" y="424.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">no select -> 0</text>
-<rect x="700" y="110" width="170" height="60" rx="7" fill="url(#g_mem)" stroke="#6C8EBF" stroke-width="1.5"/>
-<text x="785.0" y="138.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">data_memory</text>
-<text x="785.0" y="153.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">RAM | addr[31] = 0</text>
-<polyline points="706,170 711,163 716,170" fill="none" stroke="#6C8EBF" stroke-width="1.3"/>
-<rect x="700" y="210" width="170" height="60" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="785.0" y="238.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">gpio</text>
-<text x="785.0" y="253.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">0x8000_0000</text>
-<polyline points="706,270 711,263 716,270" fill="none" stroke="#82B366" stroke-width="1.3"/>
-<rect x="700" y="310" width="170" height="60" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="785.0" y="338.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">uart</text>
-<text x="785.0" y="353.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">0x8000_0100</text>
-<polyline points="706,370 711,363 716,370" fill="none" stroke="#82B366" stroke-width="1.3"/>
-<rect x="700" y="410" width="170" height="60" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
-<text x="785.0" y="438.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">timer</text>
-<text x="785.0" y="453.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">0x8000_0200</text>
-<polyline points="706,470 711,463 716,470" fill="none" stroke="#82B366" stroke-width="1.3"/>
-<polyline points="180,225 210,225 210,165 258,165" fill="none" stroke="#D6B656" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<rect x="183.0" y="209.0" width="35.7" height="12" fill="#fff"/>
-<text x="186" y="218" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">m_addr</text>
-<polyline points="180,285 258,285" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<rect x="183.0" y="269.0" width="80.2" height="12" fill="#fff"/>
-<text x="186" y="278" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">m_byte_en, m_re</text>
-<polyline points="258,405 105,405 105,322" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<rect x="109.0" y="389.0" width="40.7" height="12" fill="#fff"/>
-<text x="112" y="398" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">m_rdata</text>
-<polyline points="360,200 360,248" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<rect x="363.0" y="219.0" width="50.6" height="12" fill="#fff"/>
-<text x="366" y="228" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">4 selects</text>
-<polyline points="460,165 490,165 490,405 462,405" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<polyline points="460,285 640,285" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round"/>
-<polyline points="640,140 640,440" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round"/>
-<circle cx="640" cy="285" r="2.8" fill="#444"/>
-<polyline points="640,140 698,140" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<polyline points="640,240 698,240" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<polyline points="640,340 698,340" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<polyline points="640,440 698,440" fill="none" stroke="#B85450" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<rect x="497.0" y="269.0" width="144.6" height="12" fill="#fff"/>
-<text x="500" y="278" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">&lt;s&gt;_sel, &lt;s&gt;_byte_en, &lt;s&gt;_re</text>
-<polyline points="870,150 900,150" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round"/>
-<circle cx="900" cy="150" r="2.8" fill="#444"/>
-<polyline points="870,250 900,250" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round"/>
-<circle cx="900" cy="250" r="2.8" fill="#444"/>
-<polyline points="870,350 900,350" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round"/>
-<circle cx="900" cy="350" r="2.8" fill="#444"/>
-<polyline points="870,450 900,450" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round"/>
-<circle cx="900" cy="450" r="2.8" fill="#444"/>
-<polyline points="900,150 900,510 360,510 360,442" fill="none" stroke="#6C8EBF" stroke-width="1.7" stroke-linejoin="round" marker-end="url(#ah)"/>
-<rect x="557.0" y="515.0" width="194.1" height="12" fill="#fff"/>
-<text x="560" y="524" font-family="Helvetica" font-size="9" fill="#333333" text-anchor="start">&lt;s&gt;_rdata of each slave -> bus_read_mux</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="850" viewBox="0 0 1500 850" xmlns:c2pa="http://c2pa.org/manifest">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="context-stroke"/></marker>
+<linearGradient id="g_comb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFF2CC"/><stop offset="1" stop-color="#FFD966"/></linearGradient>
+<linearGradient id="g_seq" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#D5E8D4"/><stop offset="1" stop-color="#97D077"/></linearGradient>
+<linearGradient id="g_cu" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F8CECC"/><stop offset="1" stop-color="#EA6B66"/></linearGradient>
+<linearGradient id="g_mem" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#DAE8FC"/><stop offset="1" stop-color="#7EA6E0"/></linearGradient>
+<linearGradient id="g_pr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E1D5E7"/><stop offset="1" stop-color="#B28FC9"/></linearGradient>
+<linearGradient id="g_ext" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F5F5F5"/><stop offset="1" stop-color="#E0E0E0"/></linearGradient>
+<linearGradient id="g_clk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFE6CC"/><stop offset="1" stop-color="#FFB570"/></linearGradient>
+<linearGradient id="g_port" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#FFFFFF"/></linearGradient>
+</defs>
+<rect width="1500" height="850" fill="#fff"/>
+<rect x="10" y="10" width="1480" height="830" fill="none" stroke="#000" stroke-width="1.5"/>
+<text x="30" y="42" font-family="Helvetica" font-size="20" fill="#000" text-anchor="start" font-weight="bold">bus_interconnect</text>
+<text x="30" y="62" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">The core issues the request in EX; every slave answers one cycle later, in MEM. RAM (block RAM) takes the EX request directly;</text>
+<text x="30" y="77" font-family="Helvetica" font-size="11" fill="#333" text-anchor="start">the I/O request and the selects are registered, so GPIO, UART and timer act on it in MEM. No handshake, no wait states.</text>
+<rect x="1100" y="16" width="384" height="62" fill="#fff" stroke="#666"/>
+<text x="1112" y="34" font-family="Helvetica" font-size="11" fill="#000" text-anchor="start" font-weight="bold">LEGEND</text>
+<rect x="1112" y="41" width="14" height="14" fill="url(#g_comb)" stroke="#D6B656"/>
+<text x="1131" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Combinational</text>
+<rect x="1230" y="41" width="14" height="14" fill="url(#g_seq)" stroke="#82B366"/>
+<text x="1249" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Sequential</text>
+<rect x="1348" y="41" width="14" height="14" fill="url(#g_mem)" stroke="#6C8EBF"/>
+<text x="1367" y="52" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">Memory</text>
+<line x1="1112" y1="68" x2="1134" y2="68" stroke="#C9A227" stroke-width="1.8"/>
+<text x="1139" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">address / data</text>
+<line x1="1230" y1="68" x2="1252" y2="68" stroke="#B85450" stroke-width="1.8" stroke-dasharray="5,3"/>
+<text x="1257" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">select / strobe</text>
+<line x1="1348" y1="68" x2="1370" y2="68" stroke="#4A7BBF" stroke-width="1.8"/>
+<text x="1375" y="71" font-family="Helvetica" font-size="9.5" fill="#000" text-anchor="start">read data</text>
+<rect x="30" y="215" width="175" height="30" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="117.5" y="233.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">m_addr (dmem_addr)  EX</text>
+<rect x="30" y="265" width="175" height="30" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="117.5" y="283.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">m_wdata (dmem_wdata)  EX</text>
+<rect x="30" y="365" width="175" height="30" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="117.5" y="383.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">m_byte_en, m_re  EX</text>
+<rect x="30" y="650" width="175" height="30" rx="4" fill="#fff" stroke="#000" stroke-width="1.5"/>
+<text x="117.5" y="668.5" font-family="Helvetica" font-size="10" fill="#000" text-anchor="middle">m_rdata (dmem_rdata)  MEM</text>
+<rect x="240" y="162" width="800" height="580" rx="12" fill="none" stroke="#6C8EBF" stroke-width="1.5" stroke-dasharray="7,5"/>
+<text x="578" y="184" font-family="Helvetica" font-size="12" fill="#6C8EBF" text-anchor="start" font-weight="bold">bus_interconnect</text>
+<text x="420" y="200" font-family="Helvetica" font-size="11" fill="#B8860B" text-anchor="middle" font-weight="bold">EX side</text>
+<text x="900" y="200" font-family="Helvetica" font-size="11" fill="#2E7D32" text-anchor="middle" font-weight="bold">MEM side</text>
+<rect x="300" y="210" width="200" height="70" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="400.0" y="237.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">u_ex_decoder</text>
+<text x="400.0" y="251.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">bus_decoder: addr[31], addr[9:8]</text>
+<text x="400.0" y="263.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">-&gt; one-hot select</text>
+<rect x="300" y="350" width="200" height="70" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="400.0" y="377.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">u_ram_gate</text>
+<text x="400.0" y="391.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">ram_byte_en, ram_re</text>
+<text x="400.0" y="403.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">= m_* &amp; ram_sel</text>
+<rect x="580" y="210" width="150" height="420" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="655.0" y="378.0" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">request register</text>
+<text x="655.0" y="392.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">io_addr &lt;= m_addr</text>
+<text x="655.0" y="403.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">io_wdata &lt;= m_wdata</text>
+<text x="655.0" y="415.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">byte_en, re (reset 0)</text>
+<text x="655.0" y="426.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">ram, gpio, uart,</text>
+<text x="655.0" y="438.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">timer selects</text>
+<text x="655.0" y="449.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">(reset 0)</text>
+<text x="655.0" y="461.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle"></text>
+<text x="655.0" y="472.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">rising edge</text>
+<polygon points="584,628 591,618 598,628" fill="none" stroke="#82B366" stroke-width="1.2"/>
+<rect x="800" y="350" width="200" height="80" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="900.0" y="382.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">bus_gate x 3</text>
+<text x="900.0" y="396.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">gpio, uart, timer:</text>
+<text x="900.0" y="408.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">byte_en &amp; sel, re &amp; sel</text>
+<rect x="800" y="520" width="200" height="80" rx="7" fill="url(#g_comb)" stroke="#D6B656" stroke-width="1.5"/>
+<text x="900.0" y="552.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">bus_read_mux</text>
+<text x="900.0" y="566.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">one-hot AND-OR on the</text>
+<text x="900.0" y="578.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">registered selects; none -&gt; 0</text>
+<rect x="1120" y="200" width="240" height="80" rx="7" fill="url(#g_mem)" stroke="#6C8EBF" stroke-width="1.5"/>
+<text x="1240.0" y="232.5" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">data_memory</text>
+<text x="1240.0" y="246.5" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">RAM | addr[31] = 0</text>
+<text x="1240.0" y="258.0" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">block RAM, answers in MEM</text>
+<polygon points="1124,278 1131,268 1138,278" fill="none" stroke="#6C8EBF" stroke-width="1.2"/>
+<rect x="1120" y="340" width="240" height="60" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="1240.0" y="368.25" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">gpio</text>
+<text x="1240.0" y="382.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">0x8000_0000</text>
+<polygon points="1124,398 1131,388 1138,398" fill="none" stroke="#82B366" stroke-width="1.2"/>
+<rect x="1120" y="430" width="240" height="60" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="1240.0" y="458.25" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">uart</text>
+<text x="1240.0" y="472.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">0x8000_0100</text>
+<polygon points="1124,488 1131,478 1138,488" fill="none" stroke="#82B366" stroke-width="1.2"/>
+<rect x="1120" y="520" width="240" height="60" rx="7" fill="url(#g_seq)" stroke="#82B366" stroke-width="1.5"/>
+<text x="1240.0" y="548.25" font-family="Helvetica" font-size="12" fill="#000" text-anchor="middle" font-weight="bold">timer</text>
+<text x="1240.0" y="562.25" font-family="Helvetica" font-size="9" fill="#000" text-anchor="middle">0x8000_0200</text>
+<polygon points="1124,578 1131,568 1138,578" fill="none" stroke="#82B366" stroke-width="1.2"/>
+<path d="M205,230 L300,230" fill="none" stroke="#C9A227" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="260" cy="230" r="3" fill="#C9A227"/>
+<path d="M260,230 L260,112 L1180,112 L1180,200" fill="none" stroke="#C9A227" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="600" y="107" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">addr (EX) -&gt; data_memory</text>
+<circle cx="285" cy="280" r="3" fill="#C9A227"/>
+<path d="M285,280 L285,131 L1240,131 L1240,200" fill="none" stroke="#C9A227" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="820" y="126" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">wdata (EX)</text>
+<path d="M500,385 L555,385 L555,150 L1300,150 L1300,200" fill="none" stroke="#B85450" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="960" y="145" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">ram_byte_en (EX)</text>
+<path d="M500,230 L580,230" fill="none" stroke="#B85450" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="506" y="223" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">selects</text>
+<circle cx="540" cy="230" r="3" fill="#B85450"/>
+<path d="M540,230 L540,325 L400,325 L400,350" fill="none" stroke="#B85450" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="406" y="318" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">ram_sel</text>
+<circle cx="270" cy="230" r="3" fill="#C9A227"/>
+<path d="M270,230 L270,520 L580,520" fill="none" stroke="#C9A227" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="296" y="513" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">m_addr</text>
+<path d="M205,280 L285,280 L285,550 L580,550" fill="none" stroke="#C9A227" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="296" y="543" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">m_wdata</text>
+<path d="M205,380 L300,380" fill="none" stroke="#B85450" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="255" cy="380" r="3" fill="#B85450"/>
+<path d="M255,380 L255,450 L580,450" fill="none" stroke="#B85450" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="296" y="443" font-family="Helvetica" font-size="9" fill="#B85450" text-anchor="start">m_byte_en, m_re</text>
+<path d="M730,390 L800,390" fill="none" stroke="#B85450" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="734" y="383" font-family="Helvetica" font-size="8" fill="#B85450" text-anchor="start">strobes</text>
+<path d="M730,560 L800,560" fill="none" stroke="#B85450" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="734" y="553" font-family="Helvetica" font-size="8" fill="#B85450" text-anchor="start">selects</text>
+<path d="M730,480 L1070,480" fill="none" stroke="#C9A227" stroke-width="1.4"/>
+<text x="740" y="473" font-family="Helvetica" font-size="9" fill="#333" text-anchor="start">io_addr, io_wdata</text>
+<circle cx="1070" cy="480" r="3" fill="#C9A227"/>
+<path d="M1070,370 L1070,550" fill="none" stroke="#C9A227" stroke-width="1.4"/>
+<circle cx="1070" cy="370" r="3" fill="#C9A227"/>
+<path d="M1070,370 L1120,370" fill="none" stroke="#C9A227" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="1070" cy="460" r="3" fill="#C9A227"/>
+<path d="M1070,460 L1120,460" fill="none" stroke="#C9A227" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="1070" cy="550" r="3" fill="#C9A227"/>
+<path d="M1070,550 L1120,550" fill="none" stroke="#C9A227" stroke-width="1.4" marker-end="url(#ah)"/>
+<path d="M1000,390 L1040,390" fill="none" stroke="#B85450" stroke-width="1.4"/>
+<circle cx="1040" cy="390" r="3" fill="#B85450"/>
+<path d="M1040,350 L1040,570" fill="none" stroke="#B85450" stroke-width="1.4"/>
+<circle cx="1040" cy="350" r="3" fill="#B85450"/>
+<path d="M1040,350 L1120,350" fill="none" stroke="#B85450" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="1040" cy="440" r="3" fill="#B85450"/>
+<path d="M1040,440 L1120,440" fill="none" stroke="#B85450" stroke-width="1.4" marker-end="url(#ah)"/>
+<circle cx="1040" cy="570" r="3" fill="#B85450"/>
+<path d="M1040,570 L1120,570" fill="none" stroke="#B85450" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1008" y="338" font-family="Helvetica" font-size="8.5" fill="#B85450" text-anchor="start">gated</text>
+<path d="M1360,240 L1395,240" fill="none" stroke="#4A7BBF" stroke-width="1.4"/>
+<circle cx="1395" cy="240" r="3" fill="#4A7BBF"/>
+<path d="M1360,380 L1395,380" fill="none" stroke="#4A7BBF" stroke-width="1.4"/>
+<circle cx="1395" cy="380" r="3" fill="#4A7BBF"/>
+<path d="M1360,470 L1395,470" fill="none" stroke="#4A7BBF" stroke-width="1.4"/>
+<circle cx="1395" cy="470" r="3" fill="#4A7BBF"/>
+<path d="M1360,560 L1395,560" fill="none" stroke="#4A7BBF" stroke-width="1.4"/>
+<circle cx="1395" cy="560" r="3" fill="#4A7BBF"/>
+<path d="M1395,240 L1395,700 L900,700 L900,600" fill="none" stroke="#4A7BBF" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="1060" y="694" font-family="Helvetica" font-size="9" fill="#4A7BBF" text-anchor="start">&lt;s&gt;_rdata of each slave (MEM)</text>
+<path d="M800,580 L770,580 L770,665 L205,665" fill="none" stroke="#4A7BBF" stroke-width="1.4" marker-end="url(#ah)"/>
+<text x="300" y="658" font-family="Helvetica" font-size="9" fill="#4A7BBF" text-anchor="start">m_rdata (one cycle after the request)</text>
+<text x="30" y="770" font-family="Helvetica" font-size="10" fill="#333" text-anchor="start">addr / wdata reach the RAM straight from EX; the I/O slaves get the registered io_addr / io_wdata. A UART DATA read clears RX_VALID once, at</text>
+<text x="30" y="785" font-family="Helvetica" font-size="10" fill="#333" text-anchor="start">the end of the load's MEM cycle. An I/O store writes at the end of its MEM cycle, so the next instruction's I/O read (one cycle later) sees it.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpiNzkyYzcwNC04OTljLTRjMTEtOTdhYS00YTcwYjM2NzdjYTMAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaJDMCMnHNhVzOTa9Dea7ndAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDplZjM1Zjc3OC1mNzYzLTQ0ZmYtYmI3Ni0wOGRiZWIwMWU4YzJscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoXR5XVttbEQcd5255ilXgegAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggkRvv9oRMN3UrERKGrD+8Jj8K7e606xY5a6SYRqwNk1ikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaDM1oavgQqt5P0RgnDMrU2AAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIJ9RwS5msS+sBjr2LO8wCNAy4Dzgdfi8QaPgzQA9kNWfZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GT8gZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmI3OTJjNzA0LTg5OWMtNGMxMS05N2FhLTRhNzBiMzY3N2NhMy9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjE4NzVhZTc3LTZmMDEtNDQxOS05MDQ2LWM5MmFhZWI2YmE3N3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCCRG+/2hEw3dSsREoasP7wmPwrt7rTrFjlrpJhGrA2TWKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggHeYhKaUdqVcjBRGz68QsW239t/uzrTvCQ3jYJ/oX5o2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg/Yl3oQ56BFCkjftWFYpbkUelYFxyx7SjLowEoQ24upB0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQO8l+JjG/ded8EKOzMqDnDZ7MDDo73+VOVVqQrVXNkKGlfZWrNX7zY09oyNhROdv9OF/yEWu505fzN4vfoxhg8o=</c2pa:manifest></metadata></svg>
