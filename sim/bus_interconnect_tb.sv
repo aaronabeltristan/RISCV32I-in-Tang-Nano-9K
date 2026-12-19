@@ -26,8 +26,14 @@ module bus_interconnect_tb;
     // slave index used by the reference model
     localparam int S_RAM = 0, S_GPIO = 1, S_UART = 2, S_TIMER = 3, S_NONE = 4;
 
+    logic        clk = 0;
+    logic        rst = 1;
+    always #5 clk = ~clk;
+
     // ---------- master side ----------
     logic [31:0] m_addr;
+    logic [31:0] m_wdata;
+    logic [31:0] io_addr, io_wdata;
     logic [3:0]  m_byte_en;
     logic        m_re;
     logic [31:0] m_rdata;
@@ -41,7 +47,10 @@ module bus_interconnect_tb;
     int errors = 0;
 
     bus_interconnect dut (
+        .clk           (clk),
+        .rst           (rst),
         .m_addr        (m_addr),
+        .m_wdata       (m_wdata),
         .m_byte_en     (m_byte_en),
         .m_re          (m_re),
         .m_rdata       (m_rdata),
@@ -50,6 +59,8 @@ module bus_interconnect_tb;
         .ram_byte_en   (ram_byte_en),
         .ram_re        (ram_re),
         .ram_rdata     (RAM_DATA),
+        .io_addr       (io_addr),
+        .io_wdata      (io_wdata),
 
         .gpio_sel      (gpio_sel),
         .gpio_byte_en  (gpio_byte_en),
@@ -78,67 +89,87 @@ module bus_interconnect_tb;
         endcase
     endfunction
 
-    // ---------- one access: drive, wait, check everything ----------
+    // ---------- one access: drive (EX), check RAM side, clock, check I/O side (MEM) ----------
+    // RAM sees the request at once (block RAM captures it at the edge).
+    // The I/O slaves see the registered request one cycle later, and m_rdata
+    // (RAM or I/O) is the answer for the request of the previous cycle.
     task automatic check(input logic [31:0] a, input logic [3:0] be, input logic re,
                          input string name);
         int          s;
-        logic [3:0]  sel_exp;      // {timer, uart, gpio, ram}
-        logic [3:0]  sel_got;
+        logic [2:0]  io_exp;       // {timer, uart, gpio}
+        logic [2:0]  io_got;
         logic [31:0] rdata_exp;
+        logic [31:0] wd;
 
-        m_addr = a; m_byte_en = be; m_re = re;
+        wd = $urandom;
+        m_addr = a; m_wdata = wd; m_byte_en = be; m_re = re;
         #1;
 
         s         = expected_slave(a);
-        sel_exp   = (s == S_NONE) ? 4'b0000 : (4'b0001 << s);
-        sel_got   = {timer_sel, uart_sel, gpio_sel, ram_sel};
+        io_exp    = (s == S_GPIO) ? 3'b001 : (s == S_UART) ? 3'b010 :
+                    (s == S_TIMER) ? 3'b100 : 3'b000;
         rdata_exp = (s == S_RAM)   ? RAM_DATA   :
                     (s == S_GPIO)  ? GPIO_DATA  :
                     (s == S_UART)  ? UART_DATA  :
                     (s == S_TIMER) ? TIMER_DATA : 32'h0;
 
-        // selects: exactly the expected one (or none)
+        // EX side: RAM select, byte enables and read strobe
         checks++;
-        if (sel_got !== sel_exp) begin
+        if (ram_sel !== (s == S_RAM) ||
+            ram_byte_en !== ((s == S_RAM) ? be : 4'b0000) ||
+            ram_re !== ((s == S_RAM) & re)) begin
             errors++;
-            $display("ERROR %s addr=%h: sel {timer,uart,gpio,ram} = %b, expected %b",
-                     name, a, sel_got, sel_exp);
+            $display("ERROR %s addr=%h: RAM sel=%b byte_en=%b re=%b", name, a, ram_sel, ram_byte_en, ram_re);
         end
 
-        // byte enables: m_byte_en at the selected slave, 0000 everywhere else
+        @(posedge clk);
+        #1;
+        m_byte_en = 4'b0000; m_re = 1'b0;     // next cycle: no new access
+
+        // MEM side: registered address and data
         checks++;
-        if (ram_byte_en   !== (sel_exp[S_RAM]   ? be : 4'b0000) ||
-            gpio_byte_en  !== (sel_exp[S_GPIO]  ? be : 4'b0000) ||
-            uart_byte_en  !== (sel_exp[S_UART]  ? be : 4'b0000) ||
-            timer_byte_en !== (sel_exp[S_TIMER] ? be : 4'b0000)) begin
+        if (io_addr !== a || io_wdata !== wd) begin
             errors++;
-            $display("ERROR %s addr=%h be=%b: byte_en ram=%b gpio=%b uart=%b timer=%b",
-                     name, a, be, ram_byte_en, gpio_byte_en, uart_byte_en, timer_byte_en);
+            $display("ERROR %s: io_addr = %h (expected %h), io_wdata = %h (expected %h)",
+                     name, io_addr, a, io_wdata, wd);
         end
 
-        // read strobes: m_re at the selected slave, 0 everywhere else
+        // MEM side: I/O selects, exactly the expected one (or none)
+        io_got = {timer_sel, uart_sel, gpio_sel};
         checks++;
-        if (ram_re   !== (sel_exp[S_RAM]   & re) ||
-            gpio_re  !== (sel_exp[S_GPIO]  & re) ||
-            uart_re  !== (sel_exp[S_UART]  & re) ||
-            timer_re !== (sel_exp[S_TIMER] & re)) begin
+        if (io_got !== io_exp) begin
             errors++;
-            $display("ERROR %s addr=%h re=%b: re ram=%b gpio=%b uart=%b timer=%b",
-                     name, a, re, ram_re, gpio_re, uart_re, timer_re);
+            $display("ERROR %s addr=%h: sel {timer,uart,gpio} = %b, expected %b", name, a, io_got, io_exp);
         end
 
-        // read data: the selected slave's constant, 0 for unmapped
+        // MEM side: byte enables and read strobes only at the selected I/O slave
+        checks++;
+        if (gpio_byte_en  !== (io_exp[0] ? be : 4'b0000) ||
+            uart_byte_en  !== (io_exp[1] ? be : 4'b0000) ||
+            timer_byte_en !== (io_exp[2] ? be : 4'b0000) ||
+            gpio_re  !== (io_exp[0] & re) ||
+            uart_re  !== (io_exp[1] & re) ||
+            timer_re !== (io_exp[2] & re)) begin
+            errors++;
+            $display("ERROR %s addr=%h be=%b re=%b: byte_en gpio=%b uart=%b timer=%b, re gpio=%b uart=%b timer=%b",
+                     name, a, be, re, gpio_byte_en, uart_byte_en, timer_byte_en, gpio_re, uart_re, timer_re);
+        end
+
+        // MEM side: read data of the slave addressed in the previous cycle
         checks++;
         if (m_rdata !== rdata_exp) begin
             errors++;
-            $display("ERROR %s addr=%h: m_rdata = %h, expected %h",
-                     name, a, m_rdata, rdata_exp);
+            $display("ERROR %s addr=%h: m_rdata = %h, expected %h", name, a, m_rdata, rdata_exp);
         end
     endtask
 
     initial begin
         $dumpfile("wform/bus_interconnect_tb.vcd");
         $dumpvars(0, bus_interconnect_tb);
+
+        m_addr = 32'd0; m_wdata = 32'd0; m_byte_en = 4'b0000; m_re = 1'b0;
+        repeat (2) @(posedge clk);
+        #1 rst = 0;
 
         // ---------- part 1: directed cases ----------
         //     address        byte_en  re   name

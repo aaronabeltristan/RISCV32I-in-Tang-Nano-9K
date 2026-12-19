@@ -32,7 +32,7 @@ module rv32i_soc_tb;
     localparam int TEST       = 4;
     localparam     PROGRAM    = (TEST == 2) ? "program/program2.hex" :
                                 (TEST == 3) ? "program/program3.hex" : "program/program4.hex";
-    localparam int RUN_CYCLES = (TEST == 2) ? 50 : 70;     // TEST 2/3: program + reset sync delay
+    localparam int RUN_CYCLES = (TEST == 2) ? 70 : 110;     // TEST 2/3: program + reset sync delay
     localparam int CPB        = 10;                        // UART clocks per bit at 1_152_000 Hz
 
     logic        clk   = 0;
@@ -165,7 +165,7 @@ module rv32i_soc_tb;
         check_reg(14, 32'h00000007);
 
         checks++;
-        if (pc_current !== 32'h000000B0) begin
+        if (pc_current < 32'h000000B0 || pc_current > 32'h000000B8) begin   // pipelined: end loop
             errors++;
             $display("ERROR PC = %h, expected 000000b0", pc_current);
         end
